@@ -1,0 +1,87 @@
+{
+  "shape": {
+    "rows": 1303,
+    "cols": 13
+  },
+  "missing": {
+    "laptop_ID": 0,
+    "Company": 0,
+    "Product": 0,
+    "TypeName": 0,
+    "Inches": 0,
+    "ScreenResolution": 0,
+    "Cpu": 0,
+    "Ram": 0,
+    "Memory": 0,
+    "Gpu": 0,
+    "OpSys": 0,
+    "Weight": 0,
+    "Price_euros": 0
+  },
+  "full_duplicates": 0,
+  "duplicate_ids": 0,
+  "ram_bad_format": 0,
+  "ram_bad_samples": [],
+  "weight_bad_format": 0,
+  "weight_bad_samples": [],
+  "inches_non_numeric": 0,
+  "price_non_numeric": 0,
+  "price_outliers_count": 29,
+  "price_outlier_range": {
+    "min": 2824.0,
+    "max": 6099.0
+  },
+  "price_iqr_bounds": {
+    "lower": -734.3200000000002,
+    "upper": 2821.2000000000003
+  },
+  "os_variants": {
+    "Windows 10": 1072,
+    "No OS": 66,
+    "Linux": 62,
+    "Windows 7": 45,
+    "Chrome OS": 27,
+    "macOS": 13,
+    "Mac OS X": 8,
+    "Windows 10 S": 8,
+    "Android": 2
+  },
+  "macos_inconsistency": {
+    "macOS": 13,
+    "Mac OS X": 8
+  },
+  "windows_inconsistency": {
+    "Windows 10": 1072,
+    "Windows 7": 45,
+    "Windows 10 S": 8
+  },
+  "screen_res_unparseable": 0,
+  "company_whitespace": 0,
+  "price_zero_or_negative": 0,
+  "screen_size_extremes": 0,
+  "screen_size_extreme_vals": {
+    "10.1": 4,
+    "11.3": 1,
+    "11.6": 33,
+    "12.0": 6,
+    "12.3": 5,
+    "12.5": 39,
+    "13.0": 2,
+    "13.3": 164,
+    "13.5": 6,
+    "13.9": 6,
+    "14.0": 197,
+    "14.1": 1,
+    "15.0": 4,
+    "15.4": 4,
+    "15.6": 665,
+    "17.0": 1,
+    "17.3": 164,
+    "18.4": 1
+  },
+  "issues_found": [
+    "os_inconsistency_macos",
+    "os_inconsistency_windows"
+  ],
+  "issue_count": 2
+}

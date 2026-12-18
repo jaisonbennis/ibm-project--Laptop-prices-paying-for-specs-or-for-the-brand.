@@ -1,0 +1,67 @@
+{
+  "heatmap": {
+    "Price_euros": {
+      "Price_euros": 1.0,
+      "Inches": 0.068,
+      "Ram_GB": 0.743,
+      "Weight_kg": 0.21
+    },
+    "Inches": {
+      "Price_euros": 0.068,
+      "Inches": 1.0,
+      "Ram_GB": 0.238,
+      "Weight_kg": 0.828
+    },
+    "Ram_GB": {
+      "Price_euros": 0.743,
+      "Inches": 0.238,
+      "Ram_GB": 1.0,
+      "Weight_kg": 0.384
+    },
+    "Weight_kg": {
+      "Price_euros": 0.21,
+      "Inches": 0.828,
+      "Ram_GB": 0.384,
+      "Weight_kg": 1.0
+    }
+  },
+  "price_vs_ram": {
+    "r": 0.743,
+    "r2": 0.5521,
+    "slope": 102.1441,
+    "intercept": 267.4949,
+    "p_value": 0.0
+  },
+  "price_vs_inches": {
+    "r": 0.0682,
+    "r2": 0.0047,
+    "slope": 33.4221,
+    "intercept": 621.7808,
+    "p_value": 0.0138
+  },
+  "price_vs_weight": {
+    "r": 0.2104,
+    "r2": 0.0443,
+    "slope": 220.9707,
+    "intercept": 673.1866,
+    "p_value": 0.0
+  },
+  "price_by_type": {
+    "mean": {
+      "2 in 1 Convertible": 1282.4,
+      "Gaming": 1731.38,
+      "Netbook": 636.23,
+      "Notebook": 782.08,
+      "Ultrabook": 1548.23,
+      "Workstation": 2280.36
+    },
+    "median": {
+      "2 in 1 Convertible": 1199.0,
+      "Gaming": 1492.8,
+      "Netbook": 340.0,
+      "Notebook": 691.0,
+      "Ultrabook": 1499.0,
+      "Workstation": 2064.9
+    }
+  }
+}

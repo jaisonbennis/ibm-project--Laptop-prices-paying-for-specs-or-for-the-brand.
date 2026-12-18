@@ -1,0 +1,2469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laptop Price — Exploratory Data Analysis</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    background: #f7f8fa;
+    color: #1f2328;
+  }
+  header {
+    background: #1f2328;
+    color: #fff;
+    padding: 28px 40px 22px;
+  }
+  header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+  header p  { color: #adb5bd; font-size: 13px; margin-top: 4px; }
+
+  /* ── Three-column layout: nav | main | info panel ── */
+  .page-layout {
+    max-width: 1420px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+    display: grid;
+    grid-template-columns: 200px 1fr 268px;
+    gap: 24px;
+    align-items: start;
+  }
+  .main-content { min-width: 0; }
+  .right-panel {
+    position: sticky;
+    top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  @media (max-width: 1100px) {
+    .page-layout { grid-template-columns: 1fr 268px; }
+    .left-nav { display: none; }
+  }
+  @media (max-width: 760px) {
+    .page-layout { grid-template-columns: 1fr; }
+    .right-panel { position: static; }
+  }
+
+  /* ── Left navigation ── */
+  .left-nav {
+    position: sticky;
+    top: 20px;
+  }
+  .left-nav .nav-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .left-nav .nav-header {
+    background: #1f2328;
+    color: #fff;
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+  }
+  .left-nav ul {
+    list-style: none;
+    padding: 8px 0;
+  }
+  .left-nav ul li a {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 14px;
+    font-size: 12.5px;
+    color: #374151;
+    text-decoration: none;
+    border-left: 3px solid transparent;
+    transition: background .15s, border-color .15s;
+  }
+  .left-nav ul li a:hover {
+    background: #f0f4ff;
+    border-left-color: #3b82d4;
+    color: #1d4ed8;
+  }
+  .left-nav ul li a .nav-num {
+    font-size: 10px;
+    font-weight: 700;
+    background: #f3f4f6;
+    color: #57606a;
+    border-radius: 20px;
+    padding: 1px 7px;
+    flex-shrink: 0;
+  }
+  .left-nav ul li a .nav-label { line-height: 1.3; }
+  .left-nav ul li + li { border-top: 1px solid #f3f4f6; }
+
+  /* section sub-links */
+  .left-nav ul li.sub a {
+    padding-left: 24px;
+    font-size: 11.5px;
+    color: #57606a;
+  }
+  .left-nav ul li.sub a:hover { color: #1d4ed8; }
+  .left-nav .nav-divider {
+    height: 1px; background: #e5e7eb; margin: 4px 0;
+  }
+
+  /* ── Right panel cards ── */
+  .panel-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .panel-card-header {
+    background: #1f2328;
+    color: #fff;
+    padding: 10px 16px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+  }
+  .panel-card-header.blue  { background: #1d4ed8; }
+  .panel-card-header.green { background: #166534; }
+  .panel-card-body { padding: 14px 16px; }
+
+  .panel-row {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 7px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .panel-row:last-child { border-bottom: none; }
+  .panel-row .pr-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: #57606a;
+    font-weight: 600;
+  }
+  .panel-row .pr-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1f2328;
+    line-height: 1.4;
+  }
+
+  .panel-desc {
+    font-size: 12.5px;
+    color: #57606a;
+    line-height: 1.6;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .panel-desc:last-child { border-bottom: none; padding-bottom: 0; }
+  .panel-desc .pd-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .5px; color: #3b82d4; margin-bottom: 2px;
+  }
+  .panel-desc .pd-value {
+    color: #1f2328; font-size: 12.5px; line-height: 1.5;
+  }
+  .panel-desc a { color: #3b82d4; text-decoration: none; word-break: break-all; }
+  .panel-desc a:hover { text-decoration: underline; }
+
+  .panel-divider {
+    height: 1px; background: #e5e7eb; margin: 4px 0;
+  }
+
+  /* old .container kept for inner sections */
+  .container { padding: 0; }
+
+  /* KPI Cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+  .kpi {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 20px 22px;
+  }
+  .kpi .label { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: #57606a; }
+  .kpi .value { font-size: 28px; font-weight: 700; color: #1f2328; margin-top: 4px; }
+  .kpi .sub   { font-size: 12px; color: #57606a; margin-top: 2px; }
+
+  /* Section */
+  .section { margin-bottom: 48px; }
+  .section h2 {
+    font-size: 17px;
+    font-weight: 700;
+    color: #1f2328;
+    border-left: 4px solid #3b82d4;
+    padding-left: 12px;
+    margin-bottom: 20px;
+  }
+
+  /* Charts grid */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 20px;
+  }
+  .chart-grid.single { grid-template-columns: 1fr; }
+  .chart-box {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .chart-box img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 4px;
+  }
+
+  /* Table */
+  .table-wrap {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  thead th {
+    background: #f7f8fa;
+    font-weight: 600;
+    text-align: left;
+    padding: 11px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #57606a;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+  }
+  tbody tr:nth-child(even) { background: #fafbfc; }
+  tbody tr:hover { background: #f0f4ff; }
+  tbody td { padding: 10px 16px; border-bottom: 1px solid #f0f0f0; }
+  tbody tr:last-child td { border-bottom: none; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* ── About Data section ── */
+  .about-desc {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    color: #1f2328;
+    line-height: 1.7;
+  }
+  .about-desc strong { color: #3b82d4; }
+
+  /* Data preview table */
+  .data-table-wrap {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  /* outer scroll: horizontal */
+  .data-table-scroll {
+    overflow-x: auto;
+    /* vertical scroll on this same container, with sticky thead */
+    max-height: 310px;  /* header ~38px + 7 rows ~38px each = ~304px */
+    overflow-y: auto;
+  }
+  .data-table-scroll table {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  /* sticky header — stays in place while body scrolls */
+  .data-table-scroll thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    white-space: nowrap;
+    padding: 10px 14px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+    font-weight: 700;
+  }
+  .data-table-scroll tbody td {
+    padding: 8px 14px;
+    white-space: nowrap;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .data-table-scroll tbody tr:nth-child(even) { background: #fafbfc; }
+  .data-table-scroll tbody tr:hover { background: #f0f4ff; }
+
+  /* Column type colour chips in header */
+  .th-unique   { background: #fdf3cd !important; color: #7d5a00 !important; border-bottom: 2px solid #f0c040 !important; }
+  .th-numeric  { background: #d6eaff !important; color: #0a4a8a !important; border-bottom: 2px solid #3b82d4 !important; }
+  .th-categ    { background: #e8f5e9 !important; color: #2e6b35 !important; border-bottom: 2px solid #4caf50 !important; }
+
+  /* Column legend */
+  .col-legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding: 10px 16px;
+    border-top: 1px solid #e5e7eb;
+    background: #fafbfc;
+    font-size: 12px;
+  }
+  .col-legend .leg { display: flex; align-items: center; gap: 6px; }
+  .leg-dot {
+    width: 12px; height: 12px; border-radius: 2px; flex-shrink: 0;
+  }
+  .leg-unique  { background: #f0c040; }
+  .leg-numeric { background: #3b82d4; }
+  .leg-categ   { background: #4caf50; }
+
+  /* Column description cards */
+  .col-desc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .col-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .col-card .cc-dot {
+    width: 10px; height: 10px; border-radius: 2px;
+    flex-shrink: 0; margin-top: 5px;
+  }
+  .col-card .cc-name {
+    font-size: 12px; font-weight: 700; color: #1f2328;
+  }
+  .col-card .cc-desc {
+    font-size: 12px; color: #57606a; margin-top: 2px; line-height: 1.5;
+  }
+
+  /* Stats row */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-box {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .stat-box .s-label { font-size: 11px; color: #57606a; text-transform: uppercase; letter-spacing: .4px; }
+  .stat-box .s-val   { font-size: 20px; font-weight: 700; color: #3b82d4; margin-top: 2px; }
+
+  /* Badge */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #e8f0fe;
+    color: #3b82d4;
+  }
+
+  /* Bar mini */
+  .bar-track { height: 6px; background: #e5e7eb; border-radius: 3px; margin-top: 4px; }
+  .bar-fill  { height: 6px; background: #3b82d4; border-radius: 3px; }
+
+  /* ── KPI Section ── */
+  .kpi-section-title {
+    font-size: 17px; font-weight: 700; color: #1f2328;
+    border-left: 4px solid #3b82d4; padding-left: 12px;
+    margin-bottom: 6px;
+  }
+  .kpi-section-sub {
+    font-size: 13px; color: #57606a; margin-bottom: 20px; padding-left: 16px;
+  }
+
+  /* Row label */
+  .kpi-row-label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .6px; color: #57606a;
+    margin: 24px 0 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .kpi-row-label::after {
+    content: ""; flex: 1; height: 1px; background: #e5e7eb;
+  }
+
+  /* Main KPI tiles */
+  .kpi-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+  .kpi-tile {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 16px 18px 14px;
+    display: flex; flex-direction: column; gap: 2px;
+    border-top: 3px solid #e5e7eb;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-tile.t-blue   { border-top-color: #3b82d4; }
+  .kpi-tile.t-purple { border-top-color: #7c5cd8; }
+  .kpi-tile.t-green  { border-top-color: #22a06b; }
+  .kpi-tile.t-amber  { border-top-color: #f59e0b; }
+  .kpi-tile.t-red    { border-top-color: #ef4444; }
+  .kpi-tile .kt-label {
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: .5px;
+    color: #57606a; font-weight: 600;
+  }
+  .kpi-tile .kt-value {
+    font-size: 24px; font-weight: 800; color: #1f2328;
+    line-height: 1.1; margin: 4px 0 2px;
+  }
+  .kpi-tile .kt-sub {
+    font-size: 11px; color: #57606a; line-height: 1.4;
+  }
+  .kpi-tile .kt-icon {
+    position: absolute; right: 12px; top: 12px;
+    font-size: 22px; opacity: .12;
+  }
+
+  /* Segment bar */
+  .seg-bar-wrap {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
+    padding: 20px 22px; margin-bottom: 8px;
+  }
+  .seg-bar-title { font-size: 13px; font-weight: 700; color: #1f2328; margin-bottom: 14px; }
+  .seg-track {
+    height: 28px; border-radius: 6px; overflow: hidden;
+    display: flex; margin-bottom: 12px;
+  }
+  .seg-budget  { background: #22a06b; }
+  .seg-mid     { background: #3b82d4; }
+  .seg-premium { background: #7c5cd8; }
+  .seg-legend  { display: flex; gap: 20px; flex-wrap: wrap; }
+  .seg-leg-item { display: flex; align-items: center; gap: 7px; font-size: 12.5px; }
+  .seg-dot { width: 10px; height: 10px; border-radius: 2px; }
+
+  /* Insight cards row */
+  .kpi-insights {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+    margin-top: 8px;
+  }
+  .kpi-insight-card {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+    padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start;
+  }
+  .kpi-insight-icon {
+    width: 34px; height: 34px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+    font-weight: 700; color: #fff;
+  }
+  .icon-blue   { background: #3b82d4; }
+  .icon-purple { background: #7c5cd8; }
+  .icon-green  { background: #22a06b; }
+  .icon-amber  { background: #f59e0b; }
+  .icon-red    { background: #ef4444; }
+  .kpi-insight-card .ki-title {
+    font-size: 12px; font-weight: 700; color: #1f2328; margin-bottom: 2px;
+  }
+  .kpi-insight-card .ki-body {
+    font-size: 11.5px; color: #57606a; line-height: 1.5;
+  }
+  .kpi-insight-card .ki-body strong { color: #1f2328; }
+
+  /* ── Data Correlation section ── */
+  .corr-intro {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+    padding: 18px 22px; margin-bottom: 24px; font-size: 14px; line-height: 1.7; color: #1f2328;
+  }
+  .corr-intro strong { color: #3b82d4; }
+
+  .corr-heatmap-wrap {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+    padding: 20px; margin-bottom: 28px; display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start;
+  }
+  .corr-heatmap-wrap img { width: 320px; max-width: 100%; height: auto; border-radius: 6px; }
+  .corr-heatmap-legend { flex: 1; min-width: 220px; }
+  .corr-heatmap-legend h4 { font-size: 13px; font-weight: 700; margin-bottom: 10px; color: #1f2328; }
+  .corr-pair-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 0; border-bottom: 1px solid #f0f0f0; font-size: 12.5px;
+  }
+  .corr-pair-row:last-child { border-bottom: none; }
+  .corr-pair-name { color: #1f2328; }
+  .corr-r-chip {
+    font-weight: 700; padding: 2px 10px; border-radius: 20px; font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .r-strong-pos  { background: #fee2e2; color: #991b1b; }
+  .r-moderate    { background: #fef3c7; color: #92400e; }
+  .r-weak        { background: #f3f4f6; color: #374151; }
+  .r-neg         { background: #ede9fe; color: #5b21b6; }
+
+  .corr-block { margin-bottom: 36px; }
+  .corr-block-header {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .corr-block-title { font-size: 15px; font-weight: 700; color: #1f2328; }
+  .corr-r-badge {
+    font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px;
+  }
+  .corr-insight {
+    font-size: 12.5px; color: #57606a; margin-bottom: 10px;
+    background: #f7f8fa; border-left: 3px solid #e5e7eb;
+    padding: 8px 12px; border-radius: 0 6px 6px 0;
+  }
+  .corr-insight strong { color: #1f2328; }
+  .corr-stat-row {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+  }
+  .corr-stat-pill {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 8px;
+    padding: 5px 12px; font-size: 11.5px; color: #57606a;
+  }
+  .corr-stat-pill span { font-weight: 700; color: #1f2328; }
+  .corr-chart-wrap {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+    padding: 16px; overflow-x: auto;
+  }
+  .corr-chart-wrap img { width: 100%; max-width: 900px; height: auto; display: block; }
+  .corr-2col {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  }
+  @media (max-width: 700px) { .corr-2col { grid-template-columns: 1fr; } }
+
+  /* ── Data Distribution section ── */
+  .dist-tabs {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .dist-tab {
+    padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    border: 1.5px solid #e5e7eb; background: #fff; color: #57606a;
+    cursor: default;
+  }
+  .dist-tab.active-num  { background: #dbeafe; border-color: #3b82d4; color: #1d4ed8; }
+  .dist-tab.active-cat  { background: #f3e8ff; border-color: #7c5cd8; color: #6d28d9; }
+
+  .dist-col-block { margin-bottom: 36px; }
+  .dist-col-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 12px;
+  }
+  .dist-col-name {
+    font-size: 15px; font-weight: 700; color: #1f2328;
+  }
+  .dist-type-pill {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .5px; padding: 3px 9px; border-radius: 20px;
+  }
+  .pill-num  { background: #dbeafe; color: #1d4ed8; }
+  .pill-cat  { background: #f3e8ff; color: #6d28d9; }
+
+  .dist-insight {
+    font-size: 12.5px; color: #57606a; margin-bottom: 10px;
+    background: #f7f8fa; border-left: 3px solid #e5e7eb;
+    padding: 8px 12px; border-radius: 0 6px 6px 0;
+  }
+  .dist-insight strong { color: #1f2328; }
+
+  .dist-stat-row {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .dist-stat-pill {
+    background: #fff; border: 1px solid #e5e7eb;
+    border-radius: 8px; padding: 5px 12px;
+    font-size: 11.5px; color: #57606a;
+  }
+  .dist-stat-pill span { font-weight: 700; color: #1f2328; }
+
+  .dist-chart-wrap {
+    background: #fff; border: 1px solid #e5e7eb;
+    border-radius: 10px; padding: 16px; overflow-x: auto;
+  }
+  .dist-chart-wrap img { width: 100%; max-width: 900px; height: auto; display: block; }
+
+  /* ── Data Cleaning section ── */
+  .clean-overview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .clean-kpi {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 16px 18px;
+    text-align: center;
+  }
+  .clean-kpi .ck-val   { font-size: 26px; font-weight: 700; }
+  .clean-kpi .ck-label { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: #57606a; margin-top: 2px; }
+  .ck-green { color: #2e7d32; }
+  .ck-blue  { color: #3b82d4; }
+  .ck-amber { color: #b45309; }
+
+  /* Step cards */
+  .step-list { display: grid; gap: 16px; }
+  .step-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 6px 1fr;
+  }
+  .step-fix   .step-stripe { background: #ef4444; }
+  .step-parse .step-stripe { background: #3b82d4; }
+  .step-flag  .step-stripe { background: #f59e0b; }
+  .step-ok    .step-stripe { background: #22c55e; }
+
+  .step-body { padding: 16px 20px; }
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .step-num {
+    font-size: 11px; font-weight: 700;
+    background: #f7f8fa; border: 1px solid #e5e7eb;
+    border-radius: 20px; padding: 2px 8px; color: #57606a;
+  }
+  .step-title { font-size: 14px; font-weight: 700; color: #1f2328; }
+  .step-tag {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .5px; padding: 2px 7px; border-radius: 20px;
+  }
+  .tag-fix   { background: #fee2e2; color: #991b1b; }
+  .tag-parse { background: #dbeafe; color: #1e40af; }
+  .tag-flag  { background: #fef3c7; color: #92400e; }
+  .tag-ok    { background: #dcfce7; color: #166534; }
+
+  .step-issue  { font-size: 13px; color: #57606a; margin-bottom: 8px; }
+  .step-action { font-size: 13px; color: #1f2328; }
+  .step-action strong { color: #3b82d4; }
+
+  /* Before / After comparison */
+  .ba-wrap {
+    display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap;
+  }
+  .ba-box {
+    flex: 1; min-width: 160px;
+    background: #f7f8fa; border: 1px solid #e5e7eb;
+    border-radius: 8px; padding: 10px 14px;
+  }
+  .ba-box .ba-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .5px; margin-bottom: 6px;
+  }
+  .ba-before .ba-label { color: #991b1b; }
+  .ba-after  .ba-label { color: #166534; }
+  .ba-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12.5px; padding: 2px 0; border-bottom: 1px solid #eee;
+  }
+  .ba-row:last-child { border-bottom: none; }
+  .ba-row .ba-key { color: #1f2328; }
+  .ba-row .ba-cnt {
+    font-weight: 700; font-variant-numeric: tabular-nums;
+    background: #e5e7eb; border-radius: 10px; padding: 1px 7px; font-size: 11px;
+  }
+  .ba-after .ba-cnt { background: #dcfce7; color: #166534; }
+
+  /* Checks grid (all-clear items) */
+  .checks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .check-item {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px;
+  }
+  .check-tick {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: #dcfce7; color: #166534;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; flex-shrink: 0;
+  }
+
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: #57606a;
+    border-top: 1px solid #e5e7eb;
+    padding: 20px;
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Laptop Price &mdash; Exploratory Data Analysis</h1>
+  <p>Dataset: laptop_price.csv &nbsp;|&nbsp; Analysed with Python (pandas, matplotlib, seaborn) &nbsp;|&nbsp; 2026</p>
+</header>
+
+<div class="page-layout">
+
+  <!-- ══ LEFT NAV ══ -->
+  <nav class="left-nav">
+    <div class="nav-card">
+      <div class="nav-header">Contents</div>
+      <ul>
+        <li><a href="#sec-about">
+          <span class="nav-num">1</span>
+          <span class="nav-label">About Data</span>
+        </a></li>
+        <li><a href="#sec-cleaning">
+          <span class="nav-num">2</span>
+          <span class="nav-label">Data Cleaning</span>
+        </a></li>
+        <li><a href="#sec-distribution">
+          <span class="nav-num">3</span>
+          <span class="nav-label">Distribution</span>
+        </a></li>
+        <li class="sub"><a href="#sec-dist-numeric">&hairsp; Numerical</a></li>
+        <li class="sub"><a href="#sec-dist-categ">&hairsp; Categorical</a></li>
+        <li><a href="#sec-correlation">
+          <span class="nav-num">4</span>
+          <span class="nav-label">Correlation</span>
+        </a></li>
+        <li class="sub"><a href="#sec-corr-heatmap">&hairsp; Heatmap</a></li>
+        <li class="sub"><a href="#sec-corr-scatter">&hairsp; Scatter Plots</a></li>
+        <li class="sub"><a href="#sec-corr-categ">&hairsp; By Category</a></li>
+        <li><a href="#sec-kpi">
+          <span class="nav-num">5</span>
+          <span class="nav-label">KPIs</span>
+        </a></li>
+        <li class="sub"><a href="#sec-kpi">&hairsp; Price Metrics</a></li>
+        <li class="sub"><a href="#sec-kpi">&hairsp; Market Segments</a></li>
+        <li class="sub"><a href="#sec-kpi">&hairsp; Brand &amp; Spec KPIs</a></li>
+        <div class="nav-divider"></div>
+        <li><a href="#sec-price-stats">
+          <span class="nav-num">+</span>
+          <span class="nav-label">Price Stats</span>
+        </a></li>
+        <li><a href="#sec-brand">
+          <span class="nav-num">+</span>
+          <span class="nav-label">Brand Analysis</span>
+        </a></li>
+        <li><a href="#sec-specs">
+          <span class="nav-num">+</span>
+          <span class="nav-label">HW Specs</span>
+        </a></li>
+        <li><a href="#sec-findings">
+          <span class="nav-num">+</span>
+          <span class="nav-label">Key Findings</span>
+        </a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ══ MAIN CONTENT ══ -->
+  <div class="main-content">
+  <div class="container">
+
+  <!-- ══════════════════════════════════════════════════
+       SECTION 1: ABOUT DATA
+  ══════════════════════════════════════════════════ -->
+  <div class="section" id="sec-about">
+    <h2>About Data</h2>
+
+    <!-- Description -->
+    <div class="about-desc">
+      <strong>laptop_price.csv</strong> is a real-world dataset containing <strong>1,303 laptop listings</strong>
+      scraped from an e-commerce platform. It covers <strong>19 brands</strong> across 6 laptop types,
+      capturing hardware specifications — CPU, GPU, RAM, storage, screen size and resolution — alongside
+      the retail price in euros. The goal of this analysis is to understand what drives laptop pricing
+      and how brands, specs, and categories compare in the market.
+    </div>
+
+    <!-- Data Preview Table -->
+    <div class="data-table-wrap">
+      <!-- single table: sticky thead + scrollable tbody via container -->
+      <div class="data-table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th class="th-unique">laptop_ID</th>
+              <th class="th-categ">Company</th>
+              <th class="th-categ">Product</th>
+              <th class="th-categ">TypeName</th>
+              <th class="th-numeric">Inches</th>
+              <th class="th-categ">ScreenResolution</th>
+              <th class="th-categ">Cpu</th>
+              <th class="th-categ">Ram</th>
+              <th class="th-categ">Memory</th>
+              <th class="th-categ">Gpu</th>
+              <th class="th-categ">OpSys</th>
+              <th class="th-categ">Weight</th>
+              <th class="th-numeric">Price_euros</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>Apple</td><td>MacBook Pro</td><td>Ultrabook</td><td>13.3</td><td>IPS Panel Retina Display 2560x1600</td><td>Intel Core i5 2.3GHz</td><td>8GB</td><td>128GB SSD</td><td>Intel Iris Plus Graphics 640</td><td>macOS</td><td>1.37kg</td><td>1339.69</td></tr>
+            <tr><td>2</td><td>Apple</td><td>Macbook Air</td><td>Ultrabook</td><td>13.3</td><td>1440x900</td><td>Intel Core i5 1.8GHz</td><td>8GB</td><td>128GB Flash Storage</td><td>Intel HD Graphics 6000</td><td>macOS</td><td>1.34kg</td><td>898.94</td></tr>
+            <tr><td>3</td><td>HP</td><td>250 G6</td><td>Notebook</td><td>15.6</td><td>Full HD 1920x1080</td><td>Intel Core i5 7200U 2.5GHz</td><td>8GB</td><td>256GB SSD</td><td>Intel HD Graphics 620</td><td>No OS</td><td>1.86kg</td><td>575.00</td></tr>
+            <tr><td>4</td><td>Apple</td><td>MacBook Pro</td><td>Ultrabook</td><td>15.4</td><td>IPS Panel Retina Display 2880x1800</td><td>Intel Core i7 2.7GHz</td><td>16GB</td><td>512GB SSD</td><td>AMD Radeon Pro 455</td><td>macOS</td><td>1.83kg</td><td>2537.45</td></tr>
+            <tr><td>5</td><td>Apple</td><td>MacBook Pro</td><td>Ultrabook</td><td>13.3</td><td>IPS Panel Retina Display 2560x1600</td><td>Intel Core i5 3.1GHz</td><td>8GB</td><td>256GB SSD</td><td>Intel Iris Plus Graphics 650</td><td>macOS</td><td>1.37kg</td><td>1803.60</td></tr>
+            <tr><td>6</td><td>Acer</td><td>Aspire 3</td><td>Notebook</td><td>15.6</td><td>1366x768</td><td>AMD A9-Series 9420 3GHz</td><td>4GB</td><td>500GB HDD</td><td>AMD Radeon R5</td><td>Windows 10</td><td>2.1kg</td><td>400.00</td></tr>
+            <tr><td>7</td><td>Apple</td><td>MacBook Pro</td><td>Ultrabook</td><td>15.4</td><td>IPS Panel Retina Display 2880x1800</td><td>Intel Core i7 2.2GHz</td><td>16GB</td><td>256GB Flash Storage</td><td>Intel Iris Pro Graphics</td><td>Mac OS X</td><td>2.04kg</td><td>2139.97</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- Legend -->
+      <div class="col-legend">
+        <div class="leg"><div class="leg-dot leg-unique"></div> Unique ID column</div>
+        <div class="leg"><div class="leg-dot leg-numeric"></div> Numerical column</div>
+        <div class="leg"><div class="leg-dot leg-categ"></div> Categorical column</div>
+      </div>
+    </div>
+
+    <!-- Column Descriptions -->
+    <div class="col-desc-grid">
+      <div class="col-card"><div class="cc-dot" style="background:#f0c040"></div><div><div class="cc-name">laptop_ID</div><div class="cc-desc">Unique identifier assigned to each laptop record.</div></div></div>
+      <div class="col-card"><div class="cc-dot" style="background:#4caf50"></div><div><div class="cc-name">Company</div><div class="cc-desc">Manufacturer brand name (e.g. Dell, Apple, HP, Lenovo).</div></div></div>
+      <div class="col-card"><div class="cc-dot" style="background:#4caf50"></div><div><div class="cc-name">Product</div><div class="cc-desc">Model name or product series within the brand.</div></div></div>
+      <div class="col-card"><div class="cc-dot" style="background:#4caf50"></div><div><div class="cc-name">TypeName</div><div class="cc-desc">Laptop category — Notebook, Ultrabook, Gaming, Workstation, etc.</div></div></div>
+      <div class="col-card"><div class="cc-dot" style="background:#3b82d4"></div><div><div class="cc-name">Inches</div><div class="cc-desc">Screen diagonal size measured in inches (e.g. 13.3, 15.6).</div></div></div>
+      <div class="col-card"><div class="cc-dot" style="background:#4caf50"></div><div><div class="cc-name">ScreenResolution</div><div class="cc-desc">Display resolution and panel type (e.g. Full HD 1920x1080, IPS Retina).</div></div></div>
+      <div class="col-card"><div class="cc-dot" style="background:#4caf50"></div><div><div class="cc-name">Cpu</div><div class="cc-desc">Processor model, brand, and clock speed (e.g. Intel Core i7 2.7GHz).</div></div></div>
+      <div class="col-card"><div class="cc-dot" style="background:#4caf50"></div><div><div class="cc-name">Ram</div><div class="cc-desc">Amount of system memory as a text label (e.g. 8GB, 16GB).</div></div></div>
+      <div class="col-card"><div class="cc-dot" style="background:#4caf50"></div><div><div class="cc-name">Memory</div><div class="cc-desc">Storage capacity and type — SSD, HDD, Flash, or combination.</div></div></div>
+      <div class="col-card"><div class="cc-dot" style="background:#4caf50"></div><div><div class="cc-name">Gpu</div><div class="cc-desc">Graphics processor — integrated Intel or discrete Nvidia / AMD GPU.</div></div></div>
+      <div class="col-card"><div class="cc-dot" style="background:#4caf50"></div><div><div class="cc-name">OpSys</div><div class="cc-desc">Operating system pre-installed (Windows 10, macOS, Linux, No OS, etc.).</div></div></div>
+      <div class="col-card"><div class="cc-dot" style="background:#4caf50"></div><div><div class="cc-name">Weight</div><div class="cc-desc">Laptop weight as a text label in kilograms (e.g. 1.37kg).</div></div></div>
+      <div class="col-card"><div class="cc-dot" style="background:#3b82d4"></div><div><div class="cc-name">Price_euros</div><div class="cc-desc">Retail price in euros — the target variable for price analysis.</div></div></div>
+    </div>
+  </div>
+  <!-- END SECTION 1 -->
+
+  <!-- ══════════════════════════════════════════════════
+       SECTION 2: DATA CLEANING
+  ══════════════════════════════════════════════════ -->
+  <div class="section" id="sec-cleaning">
+    <h2>Data Cleaning</h2>
+
+    <!-- Overview KPIs -->
+    <div class="clean-overview">
+      <div class="clean-kpi">
+        <div class="ck-val ck-green">1,303</div>
+        <div class="ck-label">Rows — Before</div>
+      </div>
+      <div class="clean-kpi">
+        <div class="ck-val ck-green">1,303</div>
+        <div class="ck-label">Rows — After</div>
+      </div>
+      <div class="clean-kpi">
+        <div class="ck-val ck-blue">0</div>
+        <div class="ck-label">Rows Removed</div>
+      </div>
+      <div class="clean-kpi">
+        <div class="ck-val ck-amber">2</div>
+        <div class="ck-label">Issues Fixed</div>
+      </div>
+      <div class="clean-kpi">
+        <div class="ck-val ck-blue">3</div>
+        <div class="ck-label">Columns Added</div>
+      </div>
+    </div>
+
+    <!-- All-Clear Checks -->
+    <div class="checks-grid">
+      <div class="check-item"><div class="check-tick">&#10003;</div> No missing values (all 13 columns complete)</div>
+      <div class="check-item"><div class="check-tick">&#10003;</div> No duplicate rows</div>
+      <div class="check-item"><div class="check-tick">&#10003;</div> No duplicate laptop IDs</div>
+      <div class="check-item"><div class="check-tick">&#10003;</div> No invalid prices (zero or negative)</div>
+      <div class="check-item"><div class="check-tick">&#10003;</div> RAM format consistent (all end in GB)</div>
+      <div class="check-item"><div class="check-tick">&#10003;</div> Weight format consistent (all end in kg)</div>
+      <div class="check-item"><div class="check-tick">&#10003;</div> Screen resolution parseable on all rows</div>
+      <div class="check-item"><div class="check-tick">&#10003;</div> No whitespace in company names</div>
+    </div>
+
+    <!-- Step-by-step cleaning log -->
+    <div class="step-list">
+
+      <!-- Step 1: Mac OS X → macOS -->
+      <div class="step-card step-fix">
+        <div class="step-stripe"></div>
+        <div class="step-body">
+          <div class="step-header">
+            <span class="step-num">Step 1</span>
+            <span class="step-title">Standardise macOS Label</span>
+            <span class="step-tag tag-fix">Fix</span>
+            <span style="font-size:12px;color:#57606a;margin-left:auto;">Column: <strong>OpSys</strong> &nbsp;|&nbsp; 8 rows affected</span>
+          </div>
+          <div class="step-issue">&#9888;&#65039; <strong>Issue:</strong> Two different labels used for the same Apple operating system — <code>macOS</code> (13 rows) and <code>Mac OS X</code> (8 rows). This would split Apple laptops into two OS groups incorrectly.</div>
+          <div class="step-action">&#9989; <strong>Fix applied:</strong> Replaced all <code>Mac OS X</code> values with <code>macOS</code>. Now all 21 Apple laptops share one consistent OS label.</div>
+          <div class="ba-wrap">
+            <div class="ba-box ba-before">
+              <div class="ba-label">Before</div>
+              <div class="ba-row"><span class="ba-key">macOS</span><span class="ba-cnt">13</span></div>
+              <div class="ba-row"><span class="ba-key">Mac OS X</span><span class="ba-cnt">8</span></div>
+            </div>
+            <div class="ba-box ba-after">
+              <div class="ba-label">After</div>
+              <div class="ba-row"><span class="ba-key">macOS</span><span class="ba-cnt">21</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Windows 10 S → Windows 10 -->
+      <div class="step-card step-fix">
+        <div class="step-stripe"></div>
+        <div class="step-body">
+          <div class="step-header">
+            <span class="step-num">Step 2</span>
+            <span class="step-title">Merge Windows 10 S into Windows 10</span>
+            <span class="step-tag tag-fix">Fix</span>
+            <span style="font-size:12px;color:#57606a;margin-left:auto;">Column: <strong>OpSys</strong> &nbsp;|&nbsp; 8 rows affected</span>
+          </div>
+          <div class="step-issue">&#9888;&#65039; <strong>Issue:</strong> <code>Windows 10 S</code> appeared as a separate OS category for 8 laptops. It is a restricted mode of Windows 10, not a distinct OS — keeping it separate creates a misleading small category.</div>
+          <div class="step-action">&#9989; <strong>Fix applied:</strong> Merged <code>Windows 10 S</code> into <code>Windows 10</code>. The Windows 10 group now correctly reflects all 1,080 Windows 10 laptops.</div>
+          <div class="ba-wrap">
+            <div class="ba-box ba-before">
+              <div class="ba-label">Before</div>
+              <div class="ba-row"><span class="ba-key">Windows 10</span><span class="ba-cnt">1,072</span></div>
+              <div class="ba-row"><span class="ba-key">Windows 10 S</span><span class="ba-cnt">8</span></div>
+            </div>
+            <div class="ba-box ba-after">
+              <div class="ba-label">After</div>
+              <div class="ba-row"><span class="ba-key">Windows 10</span><span class="ba-cnt">1,080</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Ram parsed -->
+      <div class="step-card step-parse">
+        <div class="step-stripe"></div>
+        <div class="step-body">
+          <div class="step-header">
+            <span class="step-num">Step 3</span>
+            <span class="step-title">Parse Ram to Numeric</span>
+            <span class="step-tag tag-parse">Parse</span>
+            <span style="font-size:12px;color:#57606a;margin-left:auto;">Column: <strong>Ram &rarr; Ram_GB</strong> &nbsp;|&nbsp; 1,303 rows</span>
+          </div>
+          <div class="step-issue">&#9888;&#65039; <strong>Issue:</strong> RAM was stored as a text string with a 'GB' suffix (e.g. <code>8GB</code>). Text columns cannot be used in numeric analysis, averages, or correlations.</div>
+          <div class="step-action">&#9989; <strong>Fix applied:</strong> Stripped the 'GB' suffix and created a new integer column <code>Ram_GB</code> (values: 2, 4, 6, 8, 12, 16, 24, 32, 64). Original column retained.</div>
+          <div class="ba-wrap">
+            <div class="ba-box ba-before">
+              <div class="ba-label">Before (text)</div>
+              <div class="ba-row"><span class="ba-key">Sample values</span><span class="ba-cnt">8GB, 16GB, 4GB</span></div>
+              <div class="ba-row"><span class="ba-key">Data type</span><span class="ba-cnt">string</span></div>
+            </div>
+            <div class="ba-box ba-after">
+              <div class="ba-label">After (numeric)</div>
+              <div class="ba-row"><span class="ba-key">Sample values</span><span class="ba-cnt">8, 16, 4</span></div>
+              <div class="ba-row"><span class="ba-key">Data type</span><span class="ba-cnt">integer</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: Weight parsed -->
+      <div class="step-card step-parse">
+        <div class="step-stripe"></div>
+        <div class="step-body">
+          <div class="step-header">
+            <span class="step-num">Step 4</span>
+            <span class="step-title">Parse Weight to Numeric</span>
+            <span class="step-tag tag-parse">Parse</span>
+            <span style="font-size:12px;color:#57606a;margin-left:auto;">Column: <strong>Weight &rarr; Weight_kg</strong> &nbsp;|&nbsp; 1,303 rows</span>
+          </div>
+          <div class="step-issue">&#9888;&#65039; <strong>Issue:</strong> Weight was stored as text with a 'kg' suffix (e.g. <code>1.37kg</code>). Cannot be averaged or plotted as a numeric variable without conversion.</div>
+          <div class="step-action">&#9989; <strong>Fix applied:</strong> Stripped 'kg' suffix and created a new float column <code>Weight_kg</code> for numeric analysis. Original column retained.</div>
+          <div class="ba-wrap">
+            <div class="ba-box ba-before">
+              <div class="ba-label">Before (text)</div>
+              <div class="ba-row"><span class="ba-key">Sample values</span><span class="ba-cnt">1.37kg, 2.1kg</span></div>
+              <div class="ba-row"><span class="ba-key">Data type</span><span class="ba-cnt">string</span></div>
+            </div>
+            <div class="ba-box ba-after">
+              <div class="ba-label">After (numeric)</div>
+              <div class="ba-row"><span class="ba-key">Sample values</span><span class="ba-cnt">1.37, 2.1</span></div>
+              <div class="ba-row"><span class="ba-key">Data type</span><span class="ba-cnt">float</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 5: Outliers flagged -->
+      <div class="step-card step-flag">
+        <div class="step-stripe"></div>
+        <div class="step-body">
+          <div class="step-header">
+            <span class="step-num">Step 5</span>
+            <span class="step-title">Flag High-Price Outliers (Not Removed)</span>
+            <span class="step-tag tag-flag">Flagged</span>
+            <span style="font-size:12px;color:#57606a;margin-left:auto;">Column: <strong>Price_euros</strong> &nbsp;|&nbsp; 29 rows</span>
+          </div>
+          <div class="step-issue">&#9888;&#65039; <strong>Issue:</strong> 29 laptops are priced above &euro;2,821 (IQR upper bound = Q3 + 1.5&times;IQR). They skew the average price upward. Range: &euro;2,824 &ndash; &euro;6,099.</div>
+          <div class="step-action">&#9989; <strong>Decision: rows retained.</strong> These are genuine premium products (Razer, LG, Workstations). Removing them would misrepresent the market. A <code>Price_Flag</code> column was added (<code>normal</code> / <code>outlier</code>) to allow filtered analysis.</div>
+          <div class="ba-wrap">
+            <div class="ba-box ba-before">
+              <div class="ba-label">Distribution</div>
+              <div class="ba-row"><span class="ba-key">Normal (&le;&euro;2,821)</span><span class="ba-cnt">1,274</span></div>
+              <div class="ba-row"><span class="ba-key">Outlier (&gt;&euro;2,821)</span><span class="ba-cnt">29</span></div>
+            </div>
+            <div class="ba-box ba-after">
+              <div class="ba-label">Action</div>
+              <div class="ba-row"><span class="ba-key">Rows dropped</span><span class="ba-cnt">0</span></div>
+              <div class="ba-row"><span class="ba-key">Price_Flag added</span><span class="ba-cnt">&#10003;</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <!-- END SECTION 2 -->
+
+  <!-- ══════════════════════════════════════════════════
+       SECTION 3: DATA DISTRIBUTION
+  ══════════════════════════════════════════════════ -->
+  <div class="section" id="sec-distribution">
+    <h2>Data Distribution</h2>
+
+    <!-- Tab legend -->
+    <div class="dist-tabs">
+      <div class="dist-tab active-num">Numerical Columns</div>
+      <div class="dist-tab active-cat">Categorical Columns</div>
+    </div>
+
+    <!-- ── NUMERICAL ───────────────────────────────────── -->
+    <div id="sec-dist-numeric"></div>
+
+    <!-- Price_euros -->
+    <div class="dist-col-block">
+      <div class="dist-col-header">
+        <span class="dist-col-name">Price_euros</span>
+        <span class="dist-type-pill pill-num">Numerical</span>
+      </div>
+      <div class="dist-insight">
+        <strong>Right-skewed (skew = +1.52).</strong> Most laptops cluster between &euro;400&ndash;&euro;1,500.
+        A long right tail is pulled by 29 premium outliers (Razer, LG, Workstations) ranging up to &euro;6,099.
+        Mean (&euro;1,124) sits noticeably above the median (&euro;977) — a classic sign of positive skew.
+      </div>
+      <div class="dist-stat-row">
+        <div class="dist-stat-pill">Min <span>&euro;174</span></div>
+        <div class="dist-stat-pill">Q1 <span>&euro;599</span></div>
+        <div class="dist-stat-pill">Median <span>&euro;977</span></div>
+        <div class="dist-stat-pill">Mean <span>&euro;1,124</span></div>
+        <div class="dist-stat-pill">Q3 <span>&euro;1,488</span></div>
+        <div class="dist-stat-pill">Max <span>&euro;6,099</span></div>
+        <div class="dist-stat-pill">Std Dev <span>&euro;699</span></div>
+        <div class="dist-stat-pill">Outliers <span>29</span></div>
+      </div>
+      <div class="dist-chart-wrap">
+        <img src="charts/dist_01_price.png" alt="Price Distribution">
+      </div>
+    </div>
+
+    <!-- Inches -->
+    <div class="dist-col-block">
+      <div class="dist-col-header">
+        <span class="dist-col-name">Inches (Screen Size)</span>
+        <span class="dist-type-pill pill-num">Numerical</span>
+      </div>
+      <div class="dist-insight">
+        <strong>Slightly left-skewed (skew = &minus;0.45), multimodal.</strong> Clear peaks at <strong>15.6&Prime;</strong> (665 laptops — most popular size),
+        <strong>14.0&Prime;</strong> (197), and <strong>13.3&Prime;</strong> (164). Very few ultra-small (&lt;12&Prime;) or large (&gt;17&Prime;) models.
+        Median (15.6&Prime;) equals Q3 — the distribution is concentrated at the top of the range.
+      </div>
+      <div class="dist-stat-row">
+        <div class="dist-stat-pill">Min <span>10.1&Prime;</span></div>
+        <div class="dist-stat-pill">Q1 <span>14.0&Prime;</span></div>
+        <div class="dist-stat-pill">Median <span>15.6&Prime;</span></div>
+        <div class="dist-stat-pill">Mean <span>15.02&Prime;</span></div>
+        <div class="dist-stat-pill">Q3 <span>15.6&Prime;</span></div>
+        <div class="dist-stat-pill">Max <span>18.4&Prime;</span></div>
+        <div class="dist-stat-pill">Std Dev <span>1.43</span></div>
+        <div class="dist-stat-pill">Outliers <span>39</span></div>
+      </div>
+      <div class="dist-chart-wrap">
+        <img src="charts/dist_02_inches.png" alt="Screen Size Distribution">
+      </div>
+    </div>
+
+    <!-- Ram_GB -->
+    <div class="dist-col-block">
+      <div class="dist-col-header">
+        <span class="dist-col-name">Ram_GB</span>
+        <span class="dist-type-pill pill-num">Numerical</span>
+      </div>
+      <div class="dist-insight">
+        <strong>Strongly right-skewed (skew = +2.69), discrete distribution.</strong> RAM only takes fixed values (2, 4, 6, 8, 12, 16, 24, 32, 64 GB).
+        <strong>8GB dominates</strong> with 619 laptops (47.5%), followed by 4GB (375) and 16GB (200).
+        High RAM values (&ge;24GB) are rare outliers, pulling the mean (8.38 GB) slightly above the median (8 GB).
+      </div>
+      <div class="dist-stat-row">
+        <div class="dist-stat-pill">Min <span>2 GB</span></div>
+        <div class="dist-stat-pill">Q1 <span>4 GB</span></div>
+        <div class="dist-stat-pill">Median <span>8 GB</span></div>
+        <div class="dist-stat-pill">Mean <span>8.38 GB</span></div>
+        <div class="dist-stat-pill">Q3 <span>8 GB</span></div>
+        <div class="dist-stat-pill">Max <span>64 GB</span></div>
+        <div class="dist-stat-pill">Std Dev <span>5.08</span></div>
+        <div class="dist-stat-pill">Outliers <span>221</span></div>
+      </div>
+      <div class="dist-chart-wrap">
+        <img src="charts/dist_03_ram.png" alt="RAM Distribution">
+      </div>
+    </div>
+
+    <!-- Weight_kg -->
+    <div class="dist-col-block">
+      <div class="dist-col-header">
+        <span class="dist-col-name">Weight_kg</span>
+        <span class="dist-type-pill pill-num">Numerical</span>
+      </div>
+      <div class="dist-insight">
+        <strong>Mildly right-skewed (skew = +1.15), roughly bell-shaped.</strong> Most laptops weigh between <strong>1.5 &ndash; 2.5 kg</strong>.
+        The mean and median are both 2.04 kg — a rare symmetry. A small cluster of heavy gaming/workstation
+        laptops (3&ndash;4.7 kg) forms the right tail. Lightweight ultrabooks pull a cluster below 1.5 kg.
+      </div>
+      <div class="dist-stat-row">
+        <div class="dist-stat-pill">Min <span>0.69 kg</span></div>
+        <div class="dist-stat-pill">Q1 <span>1.5 kg</span></div>
+        <div class="dist-stat-pill">Median <span>2.04 kg</span></div>
+        <div class="dist-stat-pill">Mean <span>2.04 kg</span></div>
+        <div class="dist-stat-pill">Q3 <span>2.3 kg</span></div>
+        <div class="dist-stat-pill">Max <span>4.7 kg</span></div>
+        <div class="dist-stat-pill">Std Dev <span>0.67</span></div>
+        <div class="dist-stat-pill">Outliers <span>46</span></div>
+      </div>
+      <div class="dist-chart-wrap">
+        <img src="charts/dist_04_weight.png" alt="Weight Distribution">
+      </div>
+    </div>
+
+    <!-- ── CATEGORICAL ─────────────────────────────────── -->
+    <div id="sec-dist-categ"></div>
+
+    <!-- Company -->
+    <div class="dist-col-block">
+      <div class="dist-col-header">
+        <span class="dist-col-name">Company (Brand)</span>
+        <span class="dist-type-pill pill-cat">Categorical</span>
+      </div>
+      <div class="dist-insight">
+        <strong>Highly imbalanced — top 3 brands dominate.</strong> Dell &amp; Lenovo lead with 297 models each (22.8% each),
+        followed by HP (274, 21%). Together these three cover <strong>66%</strong> of the dataset.
+        19 brands total, but 10 brands have fewer than 10 models.
+      </div>
+      <div class="dist-chart-wrap">
+        <img src="charts/dist_05_company.png" alt="Brand Distribution">
+      </div>
+    </div>
+
+    <!-- TypeName -->
+    <div class="dist-col-block">
+      <div class="dist-col-header">
+        <span class="dist-col-name">TypeName (Laptop Category)</span>
+        <span class="dist-type-pill pill-cat">Categorical</span>
+      </div>
+      <div class="dist-insight">
+        <strong>Notebook overwhelmingly dominates.</strong> 727 notebooks (55.8%) vs. 205 Gaming (15.7%) and 196 Ultrabooks (15.0%).
+        Workstations (29) and Netbooks (25) are rare niche categories, together under 5%.
+      </div>
+      <div class="dist-chart-wrap">
+        <img src="charts/dist_06_typename.png" alt="Type Distribution">
+      </div>
+    </div>
+
+    <!-- OpSys -->
+    <div class="dist-col-block">
+      <div class="dist-col-header">
+        <span class="dist-col-name">OpSys (Operating System)</span>
+        <span class="dist-type-pill pill-cat">Categorical</span>
+      </div>
+      <div class="dist-insight">
+        <strong>Windows 10 is near-universal at 82.9%</strong> (1,080 laptops after cleaning).
+        No OS (5.1%) and Linux (4.8%) form a small but notable group — often budget or developer machines.
+        macOS covers only 1.6% (21 Apple models in the dataset). Android is near-absent (2 rows).
+      </div>
+      <div class="dist-chart-wrap">
+        <img src="charts/dist_07_opsys.png" alt="OS Distribution">
+      </div>
+    </div>
+
+    <!-- CPU Brand -->
+    <div class="dist-col-block">
+      <div class="dist-col-header">
+        <span class="dist-col-name">CPU Brand</span>
+        <span class="dist-type-pill pill-cat">Categorical</span>
+      </div>
+      <div class="dist-insight">
+        <strong>Intel has near-total dominance at 95.2%</strong> (1,240 laptops). AMD covers just 4.8% (62 laptops),
+        mostly in budget and mid-range segments. This reflects the market reality of the era this data was collected.
+      </div>
+      <div class="dist-chart-wrap">
+        <img src="charts/dist_08_cpu.png" alt="CPU Brand Distribution">
+      </div>
+    </div>
+
+    <!-- GPU Brand -->
+    <div class="dist-col-block">
+      <div class="dist-col-header">
+        <span class="dist-col-name">GPU Brand</span>
+        <span class="dist-type-pill pill-cat">Categorical</span>
+      </div>
+      <div class="dist-insight">
+        <strong>Intel integrated GPUs lead at 55.4%</strong> (722 laptops — typically budget/ultrabooks).
+        Nvidia discrete GPUs cover 30.7% (400) — concentrated in gaming and premium models.
+        AMD GPUs (180, 13.8%) appear mostly in budget laptops. Clear split between integrated (cheap) and discrete (expensive).
+      </div>
+      <div class="dist-chart-wrap">
+        <img src="charts/dist_09_gpu.png" alt="GPU Brand Distribution">
+      </div>
+    </div>
+
+    <!-- Memory Type -->
+    <div class="dist-col-block">
+      <div class="dist-col-header">
+        <span class="dist-col-name">Memory Type (Storage)</span>
+        <span class="dist-type-pill pill-cat">Categorical</span>
+      </div>
+      <div class="dist-insight">
+        <strong>SSD is now the majority at 49.3%</strong> (643 laptops), indicating this dataset reflects a modern era
+        where SSD adoption is widespread. HDD at 28.9% (376) is still common in budget models.
+        SSD+HDD combos (200, 15.3%) are typical in mid-range gaming laptops.
+        Flash storage (74, 5.7%) is Apple-specific.
+      </div>
+      <div class="dist-chart-wrap">
+        <img src="charts/dist_10_memtype.png" alt="Storage Type Distribution">
+      </div>
+    </div>
+
+    <!-- RAM Category -->
+    <div class="dist-col-block">
+      <div class="dist-col-header">
+        <span class="dist-col-name">Ram (Category)</span>
+        <span class="dist-type-pill pill-cat">Categorical</span>
+      </div>
+      <div class="dist-insight">
+        <strong>8GB is the clear market standard</strong> at 47.5% (619 laptops). 4GB (28.8%) dominates the budget tier.
+        16GB (15.3%) is the premium standard. Higher RAM (32GB, 64GB) is extremely rare — under 1.5% combined,
+        appearing only in workstations and high-end gaming models.
+      </div>
+      <div class="dist-chart-wrap">
+        <img src="charts/dist_11_ram_cat.png" alt="RAM Category Distribution">
+      </div>
+    </div>
+
+  </div>
+  <!-- END SECTION 3 -->
+
+  <!-- ══════════════════════════════════════════════════
+       SECTION 4: DATA CORRELATION
+  ══════════════════════════════════════════════════ -->
+  <div class="section" id="sec-correlation">
+    <h2>Data Correlation</h2>
+
+    <!-- Intro -->
+    <div class="corr-intro">
+      Correlation measures how strongly two columns move together.
+      A value near <strong>+1</strong> means as one goes up, the other goes up too.
+      Near <strong>&minus;1</strong> means they move in opposite directions.
+      Near <strong>0</strong> means no linear relationship.
+      Below we examine numeric correlations via a heatmap, then explore how
+      each categorical column (Brand, Type, OS, CPU, GPU, Storage) affects Price.
+    </div>
+
+    <!-- ── 1. Heatmap ── -->
+    <div class="corr-block" id="sec-corr-heatmap">
+      <div class="corr-block-header">
+        <span class="corr-block-title">Numeric Correlation Heatmap</span>
+      </div>
+      <div class="corr-insight">
+        <strong>RAM is by far the strongest driver of price (r = 0.74)</strong> among numeric variables.
+        Screen size has almost no linear effect on price (r = 0.07). Weight has a moderate link (r = 0.21) —
+        heavier laptops tend to be more expensive (gaming/workstation class). Inches and Weight are
+        strongly correlated with each other (r = 0.83) — bigger screens come in heavier chassis.
+      </div>
+      <div class="corr-heatmap-wrap">
+        <img src="charts/corr_01_heatmap.png" alt="Correlation Heatmap">
+        <div class="corr-heatmap-legend">
+          <h4>All Pair Correlations</h4>
+          <div class="corr-pair-row">
+            <span class="corr-pair-name">RAM &harr; Price</span>
+            <span class="corr-r-chip r-strong-pos">r = +0.74 &nbsp;&#9650; Strong</span>
+          </div>
+          <div class="corr-pair-row">
+            <span class="corr-pair-name">Inches &harr; Weight</span>
+            <span class="corr-r-chip r-strong-pos">r = +0.83 &nbsp;&#9650; Strong</span>
+          </div>
+          <div class="corr-pair-row">
+            <span class="corr-pair-name">RAM &harr; Weight</span>
+            <span class="corr-r-chip r-moderate">r = +0.38 &nbsp;&#9650; Moderate</span>
+          </div>
+          <div class="corr-pair-row">
+            <span class="corr-pair-name">Weight &harr; Price</span>
+            <span class="corr-r-chip r-moderate">r = +0.21 &nbsp;&#9650; Weak-Mod</span>
+          </div>
+          <div class="corr-pair-row">
+            <span class="corr-pair-name">RAM &harr; Inches</span>
+            <span class="corr-r-chip r-weak">r = +0.24 &nbsp;&#9650; Weak</span>
+          </div>
+          <div class="corr-pair-row">
+            <span class="corr-pair-name">Inches &harr; Price</span>
+            <span class="corr-r-chip r-weak">r = +0.07 &nbsp;&mdash; Negligible</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="sec-corr-scatter"></div>
+    <!-- ── 2. Price vs RAM ── -->
+    <div class="corr-block">
+      <div class="corr-block-header">
+        <span class="corr-block-title">Price vs RAM</span>
+        <span class="corr-r-badge r-strong-pos">r = +0.743 &nbsp;|&nbsp; R² = 0.552</span>
+      </div>
+      <div class="corr-insight">
+        <strong>Strongest numeric predictor of price.</strong> Every additional GB of RAM adds approximately
+        <strong>&euro;102</strong> to the price on average. R² = 0.552 means RAM alone explains <strong>55%</strong>
+        of price variation. The relationship is consistent but not perfect — a laptop with 8GB can range
+        from &euro;300 to &euro;2,000+ depending on other specs.
+      </div>
+      <div class="corr-stat-row">
+        <div class="corr-stat-pill">Pearson r <span>+0.743</span></div>
+        <div class="corr-stat-pill">R² <span>0.552</span></div>
+        <div class="corr-stat-pill">Slope <span>+&euro;102 / GB</span></div>
+        <div class="corr-stat-pill">Intercept <span>&euro;267</span></div>
+        <div class="corr-stat-pill">p-value <span>&lt; 0.001</span></div>
+      </div>
+      <div class="corr-chart-wrap">
+        <img src="charts/corr_02_price_vs_ram.png" alt="Price vs RAM">
+      </div>
+    </div>
+
+    <!-- ── 3. Price vs Inches ── -->
+    <div class="corr-block">
+      <div class="corr-block-header">
+        <span class="corr-block-title">Price vs Screen Size (Inches)</span>
+        <span class="corr-r-badge r-weak">r = +0.068 &nbsp;|&nbsp; R² = 0.005</span>
+      </div>
+      <div class="corr-insight">
+        <strong>Negligible correlation — screen size barely affects price.</strong> R² = 0.005 means screen size
+        explains less than <strong>1%</strong> of price variation. A 15.6&Prime; laptop can cost anywhere from
+        &euro;200 to &euro;4,000. What matters is the category (Gaming vs Notebook), not the screen size itself.
+      </div>
+      <div class="corr-stat-row">
+        <div class="corr-stat-pill">Pearson r <span>+0.068</span></div>
+        <div class="corr-stat-pill">R² <span>0.005</span></div>
+        <div class="corr-stat-pill">Slope <span>+&euro;33 / inch</span></div>
+        <div class="corr-stat-pill">p-value <span>0.014 (significant)</span></div>
+      </div>
+      <div class="corr-chart-wrap">
+        <img src="charts/corr_03_price_vs_inches.png" alt="Price vs Screen Size">
+      </div>
+    </div>
+
+    <!-- ── 4. Price vs Weight ── -->
+    <div class="corr-block">
+      <div class="corr-block-header">
+        <span class="corr-block-title">Price vs Weight</span>
+        <span class="corr-r-badge r-moderate">r = +0.210 &nbsp;|&nbsp; R² = 0.044</span>
+      </div>
+      <div class="corr-insight">
+        <strong>Weak positive relationship.</strong> Heavier laptops tend to cost slightly more —
+        driven by gaming and workstation machines which are both heavy and expensive.
+        But the scatter is wide: many lightweight ultrabooks are also very expensive.
+        Weight alone explains only <strong>4.4%</strong> of price variation.
+      </div>
+      <div class="corr-stat-row">
+        <div class="corr-stat-pill">Pearson r <span>+0.210</span></div>
+        <div class="corr-stat-pill">R² <span>0.044</span></div>
+        <div class="corr-stat-pill">Slope <span>+&euro;221 / kg</span></div>
+        <div class="corr-stat-pill">p-value <span>&lt; 0.001</span></div>
+      </div>
+      <div class="corr-chart-wrap">
+        <img src="charts/corr_04_price_vs_weight.png" alt="Price vs Weight">
+      </div>
+    </div>
+
+    <div id="sec-corr-categ"></div>
+    <!-- ── 5. Price by Type ── -->
+    <div class="corr-block">
+      <div class="corr-block-header">
+        <span class="corr-block-title">Price by Laptop Type</span>
+      </div>
+      <div class="corr-insight">
+        <strong>Laptop type is the single clearest categorical separator of price.</strong>
+        Workstations avg &euro;2,280, Gaming &euro;1,731, Ultrabooks &euro;1,548 — all well above
+        Notebooks (&euro;782) and Netbooks (&euro;636). The violin shapes show Gaming has the widest
+        price spread while Workstations are clustered high.
+      </div>
+      <div class="corr-chart-wrap">
+        <img src="charts/corr_05_price_by_type.png" alt="Price by Type">
+      </div>
+    </div>
+
+    <!-- ── 6 & 7: Price by Brand + OS — 2-col ── -->
+    <div class="corr-2col" style="margin-bottom:36px;">
+      <div class="corr-block" style="margin-bottom:0">
+        <div class="corr-block-header">
+          <span class="corr-block-title">Price by Brand (Top 8)</span>
+        </div>
+        <div class="corr-insight">
+          <strong>MSI and Apple command the highest median prices</strong> within the top 8 brands.
+          Acer is the most affordable. Dell, Lenovo, and HP cluster in the mid-range (&euro;899&ndash;&euro;985 median).
+        </div>
+        <div class="corr-chart-wrap">
+          <img src="charts/corr_06_price_by_brand.png" alt="Price by Brand">
+        </div>
+      </div>
+      <div class="corr-block" style="margin-bottom:0">
+        <div class="corr-block-header">
+          <span class="corr-block-title">Price by Operating System</span>
+        </div>
+        <div class="corr-insight">
+          <strong>macOS laptops have the highest median price</strong> (&euro;1,340) — driven by Apple's premium positioning.
+          Chrome OS and Linux machines tend to be budget-oriented. No OS laptops are mostly low-cost bare-bones models.
+        </div>
+        <div class="corr-chart-wrap">
+          <img src="charts/corr_07_price_by_os.png" alt="Price by OS">
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 8 & 9: CPU + GPU — 2-col ── -->
+    <div class="corr-2col" style="margin-bottom:36px;">
+      <div class="corr-block" style="margin-bottom:0">
+        <div class="corr-block-header">
+          <span class="corr-block-title">Price by CPU Brand</span>
+        </div>
+        <div class="corr-insight">
+          <strong>Intel CPUs command higher median prices</strong> than AMD — consistent with Intel powering
+          premium ultrabooks and workstations. AMD appears mostly in budget and mid-range segments.
+        </div>
+        <div class="corr-chart-wrap">
+          <img src="charts/corr_08_price_by_cpu.png" alt="Price by CPU">
+        </div>
+      </div>
+      <div class="corr-block" style="margin-bottom:0">
+        <div class="corr-block-header">
+          <span class="corr-block-title">Price by GPU Brand</span>
+        </div>
+        <div class="corr-insight">
+          <strong>Nvidia GPU laptops are significantly more expensive</strong> (median ~&euro;1,300+) —
+          Nvidia is used in gaming and premium models. Intel integrated GPUs are budget/mainstream.
+          AMD GPUs sit in between.
+        </div>
+        <div class="corr-chart-wrap">
+          <img src="charts/corr_09_price_by_gpu.png" alt="Price by GPU">
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 10 & 11: Storage + RAM by Type — 2-col ── -->
+    <div class="corr-2col">
+      <div class="corr-block" style="margin-bottom:0">
+        <div class="corr-block-header">
+          <span class="corr-block-title">Price by Storage Type</span>
+        </div>
+        <div class="corr-insight">
+          <strong>Flash storage (Apple) has the highest median price</strong>, followed by SSD+HDD combos
+          (gaming) and pure SSD. HDD-only laptops are the cheapest — clearly a budget indicator.
+        </div>
+        <div class="corr-chart-wrap">
+          <img src="charts/corr_10_price_by_memtype.png" alt="Price by Storage">
+        </div>
+      </div>
+      <div class="corr-block" style="margin-bottom:0">
+        <div class="corr-block-header">
+          <span class="corr-block-title">Average RAM by Laptop Type</span>
+        </div>
+        <div class="corr-insight">
+          <strong>Workstations and Gaming laptops have the most RAM</strong> on average (~14–16 GB),
+          while Notebooks and Netbooks average just 6–7 GB. RAM and laptop type are closely linked —
+          both are strong predictors of price.
+        </div>
+        <div class="corr-chart-wrap">
+          <img src="charts/corr_11_ram_by_type.png" alt="RAM by Type">
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <!-- END SECTION 4 -->
+
+  <!-- ══════════════════════════════════════════════════
+       SECTION 5: KEY PERFORMANCE INDICATORS
+  ══════════════════════════════════════════════════ -->
+  <div class="section" id="sec-kpi">
+    <h2>Key Performance Indicators</h2>
+
+    <!-- ── Dataset Overview ── -->
+    <div class="kpi-row-label">Dataset Overview</div>
+    <div class="kpi-tiles">
+      <div class="kpi-tile t-blue">
+        <span class="kt-icon">&#128190;</span>
+        <div class="kt-label">Total Laptops</div>
+        <div class="kt-value">1,303</div>
+        <div class="kt-sub">Records in dataset</div>
+      </div>
+      <div class="kpi-tile t-blue">
+        <span class="kt-icon">&#127981;</span>
+        <div class="kt-label">Brands</div>
+        <div class="kt-value">19</div>
+        <div class="kt-sub">Unique manufacturers</div>
+      </div>
+      <div class="kpi-tile t-blue">
+        <span class="kt-icon">&#128187;</span>
+        <div class="kt-label">Laptop Types</div>
+        <div class="kt-value">6</div>
+        <div class="kt-sub">Notebook, Gaming, Ultrabook…</div>
+      </div>
+      <div class="kpi-tile t-blue">
+        <span class="kt-icon">&#128275;</span>
+        <div class="kt-label">Operating Systems</div>
+        <div class="kt-value">7</div>
+        <div class="kt-sub">Win10, macOS, Linux…</div>
+      </div>
+      <div class="kpi-tile t-green">
+        <span class="kt-icon">&#10003;</span>
+        <div class="kt-label">Missing Values</div>
+        <div class="kt-value">0</div>
+        <div class="kt-sub">Fully complete dataset</div>
+      </div>
+      <div class="kpi-tile t-green">
+        <span class="kt-icon">&#10003;</span>
+        <div class="kt-label">Duplicate Rows</div>
+        <div class="kt-value">0</div>
+        <div class="kt-sub">No duplicates found</div>
+      </div>
+    </div>
+
+    <!-- ── Price KPIs ── -->
+    <div class="kpi-row-label">Price Metrics (EUR)</div>
+    <div class="kpi-tiles">
+      <div class="kpi-tile t-purple">
+        <div class="kt-label">Minimum Price</div>
+        <div class="kt-value">&euro;174</div>
+        <div class="kt-sub">Cheapest laptop</div>
+      </div>
+      <div class="kpi-tile t-purple">
+        <div class="kt-label">Maximum Price</div>
+        <div class="kt-value">&euro;6,099</div>
+        <div class="kt-sub">Most expensive laptop</div>
+      </div>
+      <div class="kpi-tile t-purple">
+        <div class="kt-label">Mean Price</div>
+        <div class="kt-value">&euro;1,124</div>
+        <div class="kt-sub">Average across all models</div>
+      </div>
+      <div class="kpi-tile t-purple">
+        <div class="kt-label">Median Price</div>
+        <div class="kt-value">&euro;977</div>
+        <div class="kt-sub">50th percentile</div>
+      </div>
+      <div class="kpi-tile t-purple">
+        <div class="kt-label">Std Deviation</div>
+        <div class="kt-value">&euro;699</div>
+        <div class="kt-sub">Spread around mean</div>
+      </div>
+      <div class="kpi-tile t-purple">
+        <div class="kt-label">Price Range</div>
+        <div class="kt-value">&euro;5,925</div>
+        <div class="kt-sub">Max &minus; Min</div>
+      </div>
+      <div class="kpi-tile t-purple">
+        <div class="kt-label">IQR</div>
+        <div class="kt-value">&euro;889</div>
+        <div class="kt-sub">Q3 &minus; Q1 (middle 50%)</div>
+      </div>
+      <div class="kpi-tile t-red">
+        <div class="kt-label">Price Outliers</div>
+        <div class="kt-value">29</div>
+        <div class="kt-sub">Above &euro;2,821 (IQR fence)</div>
+      </div>
+      <div class="kpi-tile t-amber">
+        <div class="kt-label">Coeff. of Variation</div>
+        <div class="kt-value">62.2%</div>
+        <div class="kt-sub">High price variability</div>
+      </div>
+    </div>
+
+    <!-- ── Market Segment Bar ── -->
+    <div class="kpi-row-label">Market Segmentation by Price</div>
+    <div class="seg-bar-wrap">
+      <div class="seg-bar-title">1,303 laptops split by price tier</div>
+      <div class="seg-track">
+        <div class="seg-budget"  style="width:25.3%" title="Budget: 330 laptops"></div>
+        <div class="seg-mid"     style="width:51.3%" title="Mid-Range: 669 laptops"></div>
+        <div class="seg-premium" style="width:23.4%" title="Premium: 304 laptops"></div>
+      </div>
+      <div class="seg-legend">
+        <div class="seg-leg-item">
+          <div class="seg-dot" style="background:#22a06b"></div>
+          <span><strong>Budget</strong> (&le;&euro;600) &nbsp;&mdash;&nbsp; 330 laptops &nbsp;(25.3%)</span>
+        </div>
+        <div class="seg-leg-item">
+          <div class="seg-dot" style="background:#3b82d4"></div>
+          <span><strong>Mid-Range</strong> (&euro;601&ndash;&euro;1,500) &nbsp;&mdash;&nbsp; 669 laptops &nbsp;(51.3%)</span>
+        </div>
+        <div class="seg-leg-item">
+          <div class="seg-dot" style="background:#7c5cd8"></div>
+          <span><strong>Premium</strong> (&gt;&euro;1,500) &nbsp;&mdash;&nbsp; 304 laptops &nbsp;(23.3%)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Brand KPIs ── -->
+    <div class="kpi-row-label">Brand KPIs</div>
+    <div class="kpi-tiles">
+      <div class="kpi-tile t-blue">
+        <div class="kt-label">Top Brand (Volume)</div>
+        <div class="kt-value">Dell</div>
+        <div class="kt-sub">297 models (22.8% of market)</div>
+      </div>
+      <div class="kpi-tile t-red">
+        <div class="kt-label">Most Expensive Brand</div>
+        <div class="kt-value">Razer</div>
+        <div class="kt-sub">Avg &euro;3,346 per model</div>
+      </div>
+      <div class="kpi-tile t-green">
+        <div class="kt-label">Most Affordable Brand</div>
+        <div class="kt-value">Vero</div>
+        <div class="kt-sub">Avg &euro;217 per model</div>
+      </div>
+      <div class="kpi-tile t-purple">
+        <div class="kt-label">Most Expensive Type</div>
+        <div class="kt-value">Workstation</div>
+        <div class="kt-sub">Avg &euro;2,280 per unit</div>
+      </div>
+      <div class="kpi-tile t-blue">
+        <div class="kt-label">Top Type (Volume)</div>
+        <div class="kt-value">Notebook</div>
+        <div class="kt-sub">727 models &nbsp;(55.8%)</div>
+      </div>
+    </div>
+
+    <!-- ── Hardware Spec KPIs ── -->
+    <div class="kpi-row-label">Hardware Specification KPIs</div>
+    <div class="kpi-tiles">
+      <div class="kpi-tile t-green">
+        <div class="kt-label">Most Common RAM</div>
+        <div class="kt-value">8 GB</div>
+        <div class="kt-sub">47.5% of all laptops</div>
+      </div>
+      <div class="kpi-tile t-green">
+        <div class="kt-label">Avg RAM</div>
+        <div class="kt-value">8.4 GB</div>
+        <div class="kt-sub">Mean across dataset</div>
+      </div>
+      <div class="kpi-tile t-green">
+        <div class="kt-label">Most Common Storage</div>
+        <div class="kt-value">SSD</div>
+        <div class="kt-sub">49.3% of all models</div>
+      </div>
+      <div class="kpi-tile t-green">
+        <div class="kt-label">SSD Adoption</div>
+        <div class="kt-value">70.4%</div>
+        <div class="kt-sub">SSD, SSD+HDD or Flash</div>
+      </div>
+      <div class="kpi-tile t-amber">
+        <div class="kt-label">Avg Screen Size</div>
+        <div class="kt-value">15.0&Prime;</div>
+        <div class="kt-sub">Mean diagonal inches</div>
+      </div>
+      <div class="kpi-tile t-amber">
+        <div class="kt-label">Avg Weight</div>
+        <div class="kt-value">2.04 kg</div>
+        <div class="kt-sub">Mean laptop weight</div>
+      </div>
+      <div class="kpi-tile t-blue">
+        <div class="kt-label">Intel CPU Share</div>
+        <div class="kt-value">95.2%</div>
+        <div class="kt-sub">Near-total dominance</div>
+      </div>
+      <div class="kpi-tile t-purple">
+        <div class="kt-label">Nvidia GPU Share</div>
+        <div class="kt-value">30.7%</div>
+        <div class="kt-sub">Discrete GPU models</div>
+      </div>
+      <div class="kpi-tile t-blue">
+        <div class="kt-label">Windows 10 Share</div>
+        <div class="kt-value">82.9%</div>
+        <div class="kt-sub">Dominant OS</div>
+      </div>
+    </div>
+
+    <!-- ── Key Analytical Insights ── -->
+    <div class="kpi-row-label">Key Analytical Insights</div>
+    <div class="kpi-insights">
+      <div class="kpi-insight-card">
+        <div class="kpi-insight-icon icon-blue">r</div>
+        <div>
+          <div class="ki-title">RAM is the #1 Price Driver</div>
+          <div class="ki-body">Pearson r = <strong>+0.743</strong>. RAM alone explains <strong>55%</strong> of price variation (R² = 0.552). Every +1 GB adds ~&euro;102 to the price.</div>
+        </div>
+      </div>
+      <div class="kpi-insight-card">
+        <div class="kpi-insight-icon icon-purple">&#9650;</div>
+        <div>
+          <div class="ki-title">Workstations Command a Premium</div>
+          <div class="ki-body">Avg &euro;2,280 — <strong>2.9&times;</strong> more expensive than a Notebook (&euro;782). Type is the strongest categorical price separator.</div>
+        </div>
+      </div>
+      <div class="kpi-insight-card">
+        <div class="kpi-insight-icon icon-red">!</div>
+        <div>
+          <div class="ki-title">High Price Variability</div>
+          <div class="ki-body">Coefficient of variation = <strong>62.2%</strong>. The market is wide — from budget &euro;174 Netbooks to &euro;6,099 Razer Blades.</div>
+        </div>
+      </div>
+      <div class="kpi-insight-card">
+        <div class="kpi-insight-icon icon-green">&#9654;</div>
+        <div>
+          <div class="ki-title">Mid-Range Dominates the Market</div>
+          <div class="ki-body"><strong>51.3%</strong> of laptops are priced &euro;601&ndash;&euro;1,500. Budget and Premium tiers each account for roughly 25%.</div>
+        </div>
+      </div>
+      <div class="kpi-insight-card">
+        <div class="kpi-insight-icon icon-amber">&#9679;</div>
+        <div>
+          <div class="ki-title">Nvidia Signals Premium Category</div>
+          <div class="ki-body">Laptops with Nvidia GPUs have significantly higher median prices. <strong>30.7%</strong> of models carry a discrete Nvidia GPU.</div>
+        </div>
+      </div>
+      <div class="kpi-insight-card">
+        <div class="kpi-insight-icon icon-blue">&#9660;</div>
+        <div>
+          <div class="ki-title">Screen Size ≠ Price</div>
+          <div class="ki-body">Inches vs Price correlation: r = <strong>+0.068</strong>. Screen size explains &lt;1% of price. Specs matter far more than size.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <!-- END SECTION 5 -->
+
+  <!-- Price Statistics -->
+  <div class="section" id="sec-price-stats">
+    <h2>Price Statistics</h2>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="s-label">Minimum</div>
+        <div class="s-val">&euro;174</div>
+      </div>
+      <div class="stat-box">
+        <div class="s-label">25th Pct</div>
+        <div class="s-val">&euro;599</div>
+      </div>
+      <div class="stat-box">
+        <div class="s-label">Median</div>
+        <div class="s-val">&euro;977</div>
+      </div>
+      <div class="stat-box">
+        <div class="s-label">Mean</div>
+        <div class="s-val">&euro;1,124</div>
+      </div>
+      <div class="stat-box">
+        <div class="s-label">75th Pct</div>
+        <div class="s-val">&euro;1,488</div>
+      </div>
+      <div class="stat-box">
+        <div class="s-label">Std Dev</div>
+        <div class="s-val">&euro;699</div>
+      </div>
+      <div class="stat-box">
+        <div class="s-label">Maximum</div>
+        <div class="s-val">&euro;6,099</div>
+      </div>
+    </div>
+    <div class="chart-grid single">
+      <div class="chart-box">
+        <img src="charts/01_price_distribution.png" alt="Price Distribution">
+      </div>
+    </div>
+  </div>
+
+  <!-- Price by Type -->
+  <div class="section">
+    <h2>Price by Laptop Type</h2>
+    <div class="chart-grid single">
+      <div class="chart-box">
+        <img src="charts/04_price_by_type.png" alt="Price by Type">
+      </div>
+    </div>
+    <br>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Units</th>
+            <th>Avg Price</th>
+            <th>Median Price</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Workstation</td><td class="num">29</td><td class="num">&euro;2,280</td><td class="num">&euro;2,065</td></tr>
+          <tr><td>Gaming</td><td class="num">205</td><td class="num">&euro;1,731</td><td class="num">&euro;1,493</td></tr>
+          <tr><td>Ultrabook</td><td class="num">196</td><td class="num">&euro;1,548</td><td class="num">&euro;1,499</td></tr>
+          <tr><td>2 in 1 Convertible</td><td class="num">121</td><td class="num">&euro;1,282</td><td class="num">&euro;1,199</td></tr>
+          <tr><td>Notebook</td><td class="num">727</td><td class="num">&euro;782</td><td class="num">&euro;691</td></tr>
+          <tr><td>Netbook</td><td class="num">25</td><td class="num">&euro;636</td><td class="num">&euro;340</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Brand Analysis -->
+  <div class="section" id="sec-brand">
+    <h2>Brand Analysis</h2>
+    <div class="chart-grid">
+      <div class="chart-box">
+        <img src="charts/03_count_by_brand.png" alt="Laptop Count by Brand">
+      </div>
+      <div class="chart-box">
+        <img src="charts/02_avg_price_by_brand.png" alt="Avg Price by Brand">
+      </div>
+    </div>
+    <br>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Brand</th>
+            <th>Units</th>
+            <th>Avg Price</th>
+            <th>Median</th>
+            <th>Min</th>
+            <th>Max</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Dell</td><td class="num">297</td><td class="num">&euro;1,186</td><td class="num">&euro;985</td><td class="num">&euro;275</td><td class="num">&euro;3,659</td></tr>
+          <tr><td>Lenovo</td><td class="num">297</td><td class="num">&euro;1,086</td><td class="num">&euro;899</td><td class="num">&euro;229</td><td class="num">&euro;4,899</td></tr>
+          <tr><td>HP</td><td class="num">274</td><td class="num">&euro;1,068</td><td class="num">&euro;967</td><td class="num">&euro;209</td><td class="num">&euro;4,389</td></tr>
+          <tr><td>Asus</td><td class="num">158</td><td class="num">&euro;1,104</td><td class="num">&euro;1,013</td><td class="num">&euro;192</td><td class="num">&euro;3,975</td></tr>
+          <tr><td>Acer</td><td class="num">103</td><td class="num">&euro;627</td><td class="num">&euro;559</td><td class="num">&euro;174</td><td class="num">&euro;2,599</td></tr>
+          <tr><td>MSI</td><td class="num">54</td><td class="num">&euro;1,729</td><td class="num">&euro;1,599</td><td class="num">&euro;839</td><td class="num">&euro;2,799</td></tr>
+          <tr><td>Toshiba</td><td class="num">48</td><td class="num">&euro;1,268</td><td class="num">&euro;1,212</td><td class="num">&euro;447</td><td class="num">&euro;2,799</td></tr>
+          <tr><td>Razer</td><td class="num">7</td><td class="num">&euro;3,346</td><td class="num">&euro;2,899</td><td class="num">&euro;1,029</td><td class="num">&euro;6,099</td></tr>
+          <tr><td>Apple</td><td class="num">21</td><td class="num">&euro;1,564</td><td class="num">&euro;1,340</td><td class="num">&euro;899</td><td class="num">&euro;2,858</td></tr>
+          <tr><td>Microsoft</td><td class="num">6</td><td class="num">&euro;1,612</td><td class="num">&euro;1,570</td><td class="num">&euro;989</td><td class="num">&euro;2,589</td></tr>
+          <tr><td>LG</td><td class="num">3</td><td class="num">&euro;2,099</td><td class="num">&euro;2,099</td><td class="num">&euro;1,899</td><td class="num">&euro;2,299</td></tr>
+          <tr><td>Samsung</td><td class="num">9</td><td class="num">&euro;1,413</td><td class="num">&euro;1,649</td><td class="num">&euro;269</td><td class="num">&euro;1,849</td></tr>
+          <tr><td>Google</td><td class="num">3</td><td class="num">&euro;1,678</td><td class="num">&euro;1,559</td><td class="num">&euro;1,275</td><td class="num">&euro;2,199</td></tr>
+          <tr><td>Huawei</td><td class="num">2</td><td class="num">&euro;1,424</td><td class="num">&euro;1,424</td><td class="num">&euro;1,349</td><td class="num">&euro;1,499</td></tr>
+          <tr><td>Xiaomi</td><td class="num">4</td><td class="num">&euro;1,133</td><td class="num">&euro;1,099</td><td class="num">&euro;935</td><td class="num">&euro;1,400</td></tr>
+          <tr><td>Fujitsu</td><td class="num">3</td><td class="num">&euro;729</td><td class="num">&euro;739</td><td class="num">&euro;649</td><td class="num">&euro;799</td></tr>
+          <tr><td>Acer (Mediacom)</td><td class="num">7</td><td class="num">&euro;295</td><td class="num">&euro;265</td><td class="num">&euro;239</td><td class="num">&euro;389</td></tr>
+          <tr><td>Vero</td><td class="num">4</td><td class="num">&euro;217</td><td class="num">&euro;207</td><td class="num">&euro;196</td><td class="num">&euro;260</td></tr>
+          <tr><td>Chuwi</td><td class="num">3</td><td class="num">&euro;314</td><td class="num">&euro;249</td><td class="num">&euro;245</td><td class="num">&euro;449</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Specs Analysis -->
+  <div class="section" id="sec-specs">
+    <h2>Hardware Specifications</h2>
+    <div class="chart-grid">
+      <div class="chart-box">
+        <img src="charts/05_ram_distribution.png" alt="RAM Distribution">
+      </div>
+      <div class="chart-box">
+        <img src="charts/08_price_vs_ram.png" alt="Price vs RAM">
+      </div>
+      <div class="chart-box">
+        <img src="charts/06_memory_type.png" alt="Memory Type">
+      </div>
+      <div class="chart-box">
+        <img src="charts/09_cpu_brand.png" alt="CPU Brand">
+      </div>
+      <div class="chart-box">
+        <img src="charts/10_gpu_brand.png" alt="GPU Brand">
+      </div>
+      <div class="chart-box">
+        <img src="charts/07_os_share.png" alt="OS Share">
+      </div>
+    </div>
+  </div>
+
+  <!-- Key Findings -->
+  <div class="section" id="sec-findings">
+    <h2>Key Findings</h2>
+    <div class="table-wrap" style="padding: 24px 28px;">
+      <ul style="list-style:none; display:grid; gap:14px;">
+        <li><span class="badge">Price</span> &nbsp; Prices range from <strong>&euro;174</strong> to <strong>&euro;6,099</strong>. The average is <strong>&euro;1,124</strong>, but the median is <strong>&euro;977</strong> — indicating a right skew driven by premium models.</li>
+        <li><span class="badge">Type</span> &nbsp; <strong>Workstations</strong> are the most expensive (avg &euro;2,280), followed by <strong>Gaming</strong> (&euro;1,731) and <strong>Ultrabooks</strong> (&euro;1,548). Regular Notebooks dominate in volume (727 units) but are cheapest at &euro;782 avg.</li>
+        <li><span class="badge">Brand</span> &nbsp; <strong>Razer</strong> has the highest average price (&euro;3,346) despite only 7 units. <strong>Dell</strong> and <strong>Lenovo</strong> each lead in volume with 297 models.</li>
+        <li><span class="badge">RAM</span> &nbsp; <strong>8GB</strong> is by far the most common configuration (619 laptops / 47.5%). Higher RAM is strongly associated with higher prices.</li>
+        <li><span class="badge">Storage</span> &nbsp; <strong>SSD</strong> dominates at 49.3% of all models, followed by <strong>HDD</strong> at 28.9%. SSD+HDD combos account for 15.3%.</li>
+        <li><span class="badge">CPU</span> &nbsp; <strong>Intel</strong> powers 95.2% of all laptops in this dataset. AMD is a distant second at 4.8%.</li>
+        <li><span class="badge">GPU</span> &nbsp; <strong>Intel integrated</strong> GPUs are most common (55.4%), followed by <strong>Nvidia discrete</strong> (30.7%) — typically in gaming/workstation models.</li>
+        <li><span class="badge">OS</span> &nbsp; <strong>Windows 10</strong> accounts for 82.9% of laptops. macOS represents only 1.6% (Apple's small dataset share).</li>
+      </ul>
+    </div>
+  </div>
+
+  </div><!-- /.container -->
+  </div><!-- /.main-content -->
+
+  <!-- ══ RIGHT PANEL ══ -->
+  <aside class="right-panel">
+
+    <!-- Student Details -->
+    <div class="panel-card">
+      <div class="panel-card-header">Student Details</div>
+      <div class="panel-card-body">
+        <div class="panel-row">
+          <span class="pr-label">Name</span>
+          <span class="pr-value">Jaison Bennis</span>
+        </div>
+        <div class="panel-row">
+          <span class="pr-label">Roll No</span>
+          <span class="pr-value">26250141</span>
+        </div>
+        <div class="panel-row">
+          <span class="pr-label">Branch</span>
+          <span class="pr-value">MCA &ndash; A</span>
+        </div>
+        <div class="panel-row">
+          <span class="pr-label">Year</span>
+          <span class="pr-value">1st Year</span>
+        </div>
+        <div class="panel-row">
+          <span class="pr-label">College</span>
+          <span class="pr-value">St. Aloysius Deemed to be University Beeri Mangalore (AIMIT)</span>
+        </div>
+        <div class="panel-row">
+          <span class="pr-label">Date</span>
+          <span class="pr-value">19 / 12 / 2026</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Project Details -->
+    <div class="panel-card">
+      <div class="panel-card-header blue">Project Details</div>
+      <div class="panel-card-body">
+        <div class="panel-desc">
+          <div class="pd-label">Title</div>
+          <div class="pd-value">Laptop Prices: Paying for Specs or for the Brand?</div>
+        </div>
+        <div class="panel-desc">
+          <div class="pd-label">Description</div>
+          <div class="pd-value">
+            An exploratory data analysis of 1,303 laptop listings examining how hardware
+            specifications (RAM, CPU, GPU, storage, screen size) and brand identity
+            influence retail pricing. The study identifies which factors are the strongest
+            predictors of laptop cost across 19 manufacturers and 6 laptop categories.
+          </div>
+        </div>
+        <div class="panel-desc">
+          <div class="pd-label">Data Source</div>
+          <div class="pd-value">Kaggle &mdash; Laptop Price Dataset</div>
+        </div>
+        <div class="panel-desc">
+          <div class="pd-label">Data Source Link</div>
+          <div class="pd-value">
+            <a href="https://www.kaggle.com/datasets/muhammetvarol/laptop-price" target="_blank">
+              kaggle.com/datasets/muhammetvarol/laptop-price
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tech Stack -->
+    <div class="panel-card">
+      <div class="panel-card-header green">Tech Stack</div>
+      <div class="panel-card-body">
+        <div class="panel-row">
+          <span class="pr-label">Language</span>
+          <span class="pr-value">Python 3.12</span>
+        </div>
+        <div class="panel-row">
+          <span class="pr-label">Libraries</span>
+          <span class="pr-value">pandas &middot; matplotlib &middot; seaborn &middot; numpy &middot; scipy</span>
+        </div>
+        <div class="panel-row">
+          <span class="pr-label">Report</span>
+          <span class="pr-value">HTML &middot; CSS</span>
+        </div>
+        <div class="panel-row">
+          <span class="pr-label">Dataset</span>
+          <span class="pr-value">1,303 rows &times; 13 columns</span>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+  <!-- /.right-panel -->
+
+</div><!-- /.page-layout -->
+
+<footer>
+  Generated by Python (pandas &middot; matplotlib &middot; seaborn) &nbsp;&bull;&nbsp; Displayed with HTML &nbsp;&bull;&nbsp; Made with IBM Bob
+</footer>
+
+<!-- ══════════════════════════════════════════════════════
+     AI ASSIST — Floating Chat Box
+══════════════════════════════════════════════════════ -->
+
+<!-- Toggle button -->
+<button id="ai-toggle" onclick="toggleChat()" title="AI Assist">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+  </svg>
+  <span id="ai-toggle-label">AI Assist</span>
+</button>
+
+<!-- Chat panel -->
+<div id="ai-panel">
+  <!-- Header -->
+  <div id="ai-header">
+    <div id="ai-header-left">
+      <div id="ai-avatar">AI</div>
+      <div>
+        <div id="ai-title">AI Assist</div>
+        <div id="ai-subtitle">Ask anything about this analysis</div>
+      </div>
+    </div>
+    <button id="ai-close" onclick="toggleChat()" title="Close">&times;</button>
+  </div>
+
+  <!-- API Key setup -->
+  <div id="ai-setup">
+    <div id="ai-setup-label">Enter your Groq API Key to start chatting</div>
+    <div id="ai-key-row">
+      <input type="password" id="ai-key-input" placeholder="gsk_..." autocomplete="off" oninput="checkKey()">
+      <button id="ai-key-btn" onclick="saveKey()" disabled>Connect</button>
+    </div>
+    <div id="ai-key-hint">
+      Get a free key at <a href="https://console.groq.com/keys" target="_blank">console.groq.com</a> &mdash; your key stays in this browser only, never sent anywhere else.
+    </div>
+  </div>
+
+  <!-- Messages area -->
+  <div id="ai-messages"></div>
+
+  <!-- Input row -->
+  <div id="ai-input-row">
+    <textarea id="ai-input" placeholder="Ask a question about the data…" rows="1" disabled
+      onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+    <button id="ai-send" onclick="sendMessage()" disabled title="Send">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<style>
+/* ── Toggle button ── */
+#ai-toggle {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 999;
+  background: #1d4ed8;
+  color: #fff;
+  border: none;
+  border-radius: 50px;
+  padding: 12px 20px 12px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 16px rgba(29,78,216,.35);
+}
+#ai-toggle:hover { background: #1e40af; }
+
+/* ── Chat panel ── */
+#ai-panel {
+  position: fixed;
+  bottom: 84px;
+  right: 24px;
+  z-index: 1000;
+  width: 380px;
+  max-width: calc(100vw - 32px);
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  box-shadow: 0 8px 40px rgba(0,0,0,.18);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: -apple-system,"Segoe UI",system-ui,sans-serif;
+  max-height: 540px;
+}
+#ai-panel.open { display: flex; }
+
+/* Header */
+#ai-header {
+  background: #1d4ed8;
+  color: #fff;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+#ai-header-left { display: flex; align-items: center; gap: 10px; }
+#ai-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(255,255,255,.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800; letter-spacing: .3px;
+}
+#ai-title   { font-size: 14px; font-weight: 700; }
+#ai-subtitle { font-size: 11px; opacity: .75; margin-top: 1px; }
+#ai-close {
+  background: none; border: none; color: #fff;
+  font-size: 22px; cursor: pointer; line-height: 1;
+  opacity: .7; padding: 0 2px;
+}
+#ai-close:hover { opacity: 1; }
+
+/* Setup area */
+#ai-setup {
+  padding: 16px;
+  border-bottom: 1px solid #f0f0f0;
+  flex-shrink: 0;
+  background: #f7f8fa;
+}
+#ai-setup.hidden { display: none; }
+#ai-setup-label {
+  font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 8px;
+}
+#ai-key-row { display: flex; gap: 8px; }
+#ai-key-input {
+  flex: 1; padding: 8px 10px; border: 1px solid #d1d5db;
+  border-radius: 8px; font-size: 12.5px; font-family: inherit;
+  outline: none;
+}
+#ai-key-input:focus { border-color: #3b82d4; }
+#ai-key-btn {
+  padding: 8px 14px; background: #1d4ed8; color: #fff;
+  border: none; border-radius: 8px; font-size: 12.5px;
+  font-family: inherit; font-weight: 600; cursor: pointer;
+}
+#ai-key-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+#ai-key-btn:not(:disabled):hover { background: #1e40af; }
+#ai-key-hint {
+  font-size: 10.5px; color: #9ca3af; margin-top: 7px; line-height: 1.4;
+}
+#ai-key-hint a { color: #3b82d4; text-decoration: none; }
+
+/* Messages */
+#ai-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 14px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 120px;
+}
+.ai-msg {
+  display: flex;
+  flex-direction: column;
+  max-width: 86%;
+}
+.ai-msg.user { align-self: flex-end; align-items: flex-end; }
+.ai-msg.bot  { align-self: flex-start; align-items: flex-start; }
+
+.ai-bubble {
+  padding: 9px 13px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  word-break: break-word;
+}
+.ai-msg.user .ai-bubble {
+  background: #1d4ed8;
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+.ai-msg.bot .ai-bubble {
+  background: #f3f4f6;
+  color: #1f2328;
+  border-bottom-left-radius: 4px;
+}
+.ai-msg.bot.error .ai-bubble {
+  background: #fee2e2; color: #991b1b;
+}
+.ai-ts {
+  font-size: 10px; color: #9ca3af; margin-top: 3px; padding: 0 4px;
+}
+
+/* Typing indicator */
+.typing-dot {
+  display: inline-block;
+  width: 7px; height: 7px;
+  background: #9ca3af;
+  border-radius: 50%;
+  animation: blink 1.2s infinite;
+  margin: 0 1.5px;
+}
+.typing-dot:nth-child(2) { animation-delay: .2s; }
+.typing-dot:nth-child(3) { animation-delay: .4s; }
+@keyframes blink {
+  0%,80%,100% { opacity: .2; }
+  40%          { opacity: 1;  }
+}
+
+/* Input row */
+#ai-input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid #f0f0f0;
+  flex-shrink: 0;
+}
+#ai-input {
+  flex: 1;
+  resize: none;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  padding: 8px 11px;
+  font-size: 13px;
+  font-family: inherit;
+  line-height: 1.4;
+  outline: none;
+  max-height: 120px;
+  overflow-y: auto;
+}
+#ai-input:focus   { border-color: #3b82d4; }
+#ai-input:disabled { background: #f9fafb; cursor: not-allowed; }
+#ai-send {
+  width: 36px; height: 36px;
+  background: #1d4ed8; color: #fff;
+  border: none; border-radius: 10px;
+  cursor: pointer; display: flex;
+  align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+#ai-send:disabled { background: #9ca3af; cursor: not-allowed; }
+#ai-send:not(:disabled):hover { background: #1e40af; }
+</style>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+let groqKey    = "";
+let chatOpen   = false;
+let isTyping   = false;
+let msgHistory = [];   // {role, content}
+
+// Context injected as system prompt
+const SYSTEM_PROMPT = `You are an expert data analyst assistant for a laptop pricing EDA project.
+Dataset: laptop_price.csv — 1,303 laptop records, 13 columns.
+Key facts from the analysis:
+- Price range: €174 to €6,099. Mean €1,124, Median €977, Std Dev €699.
+- 19 brands. Top 3 by volume: Dell (297), Lenovo (297), HP (274).
+- Most expensive brand avg: Razer (€3,346). Cheapest: Vero (€217).
+- Laptop types: Notebook (727), Gaming (205), Ultrabook (196), 2-in-1 (121), Workstation (29), Netbook (25).
+- Most expensive type: Workstation avg €2,280. Cheapest: Notebook avg €782.
+- RAM vs Price Pearson r = +0.743, R² = 0.552 — strongest numeric predictor.
+- Screen size vs Price r = +0.068 — negligible.
+- Weight vs Price r = +0.21 — weak positive.
+- Market segments: Budget ≤€600 (25.3%), Mid-Range €601-€1,500 (51.3%), Premium >€1,500 (23.3%).
+- RAM: 8GB most common (47.5%), then 4GB (28.8%), 16GB (15.3%).
+- Storage: SSD (49.3%), HDD (28.9%), SSD+HDD (15.3%). SSD adoption 70.4%.
+- CPU: Intel 95.2%, AMD 4.8%. GPU: Intel integrated 55.4%, Nvidia 30.7%, AMD 13.8%.
+- OS: Windows 10 82.9%, No OS 5.1%, Linux 4.8%, macOS 1.6%.
+- Data cleaning: Mac OS X → macOS (8 rows), Windows 10 S → Windows 10 (8 rows). No missing values, no duplicates.
+Answer questions clearly and concisely. If asked something outside this dataset, say so.`;
+
+// ── Toggle ─────────────────────────────────────────────────────────────────
+function toggleChat() {
+  chatOpen = !chatOpen;
+  document.getElementById("ai-panel").classList.toggle("open", chatOpen);
+  if (chatOpen && msgHistory.length === 0) showWelcome();
+}
+
+// ── Key input ──────────────────────────────────────────────────────────────
+function checkKey() {
+  const v = document.getElementById("ai-key-input").value.trim();
+  document.getElementById("ai-key-btn").disabled = v.length < 10;
+}
+
+function saveKey() {
+  const v = document.getElementById("ai-key-input").value.trim();
+  if (!v) return;
+  groqKey = v;
+  document.getElementById("ai-setup").classList.add("hidden");
+  document.getElementById("ai-input").disabled    = false;
+  document.getElementById("ai-send").disabled     = false;
+  document.getElementById("ai-input").focus();
+  addBotMsg("API key connected! Ask me anything about the laptop dataset — pricing, brands, specs, correlations, cleaning steps, or any insight from this analysis.");
+}
+
+// ── Welcome ────────────────────────────────────────────────────────────────
+function showWelcome() {
+  const msgs = document.getElementById("ai-messages");
+  msgs.innerHTML = "";
+  const intro = document.createElement("div");
+  intro.style.cssText = "font-size:12px;color:#57606a;text-align:center;padding:8px 0 4px;";
+  intro.innerHTML = "Enter your Groq API key above to start chatting.";
+  msgs.appendChild(intro);
+}
+
+// ── Message rendering ──────────────────────────────────────────────────────
+function addUserMsg(text) {
+  const msgs  = document.getElementById("ai-messages");
+  const stamp = new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+  const el    = document.createElement("div");
+  el.className = "ai-msg user";
+  el.innerHTML = `<div class="ai-bubble">${escHtml(text)}</div><div class="ai-ts">${stamp}</div>`;
+  msgs.appendChild(el);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function addBotMsg(text, isError) {
+  const msgs  = document.getElementById("ai-messages");
+  const stamp = new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+  const el    = document.createElement("div");
+  el.className = "ai-msg bot" + (isError ? " error" : "");
+  el.innerHTML = `<div class="ai-bubble">${formatMd(text)}</div><div class="ai-ts">${stamp}</div>`;
+  msgs.appendChild(el);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const msgs = document.getElementById("ai-messages");
+  const el   = document.createElement("div");
+  el.id      = "typing-indicator";
+  el.className = "ai-msg bot";
+  el.innerHTML = `<div class="ai-bubble"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>`;
+  msgs.appendChild(el);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById("typing-indicator");
+  if (el) el.remove();
+}
+
+// ── Send ───────────────────────────────────────────────────────────────────
+async function sendMessage() {
+  if (isTyping || !groqKey) return;
+  const inp  = document.getElementById("ai-input");
+  const text = inp.value.trim();
+  if (!text) return;
+
+  inp.value = "";
+  inp.style.height = "";
+  addUserMsg(text);
+  msgHistory.push({ role: "user", content: text });
+
+  isTyping = true;
+  document.getElementById("ai-send").disabled = true;
+  showTyping();
+
+  try {
+    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type":  "application/json",
+        "Authorization": `Bearer ${groqKey}`
+      },
+      body: JSON.stringify({
+        model: "llama-3.3-70b-versatile",
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          ...msgHistory
+        ],
+        max_tokens:  1024,
+        temperature: 0.4
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err?.error?.message || `HTTP ${res.status}`);
+    }
+
+    const data   = await res.json();
+    const reply  = data.choices?.[0]?.message?.content || "No response received.";
+    msgHistory.push({ role: "assistant", content: reply });
+    removeTyping();
+    addBotMsg(reply);
+
+  } catch (e) {
+    removeTyping();
+    addBotMsg("Error: " + e.message, true);
+    msgHistory.pop(); // remove failed user msg from history
+  }
+
+  isTyping = false;
+  document.getElementById("ai-send").disabled = false;
+  document.getElementById("ai-input").focus();
+}
+
+// ── Keyboard shortcut (Enter to send, Shift+Enter for newline) ─────────────
+function handleKey(e) {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+// ── Auto-resize textarea ───────────────────────────────────────────────────
+function autoResize(el) {
+  el.style.height = "auto";
+  el.style.height = Math.min(el.scrollHeight, 120) + "px";
+}
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+function escHtml(s) {
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>");
+}
+
+function formatMd(s) {
+  // minimal markdown: **bold**, `code`, newlines
+  return s
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>")
+    .replace(/`([^`]+)`/g,"<code style='background:#e5e7eb;padding:1px 4px;border-radius:3px;font-size:12px;'>$1</code>")
+    .replace(/\n/g,"<br>");
+}
+</script>
+
+</body>
+</html>

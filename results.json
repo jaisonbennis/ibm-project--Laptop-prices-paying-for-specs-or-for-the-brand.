@@ -1,0 +1,246 @@
+{
+  "total_laptops": 1303,
+  "total_brands": 19,
+  "missing_values": 0,
+  "duplicates": 0,
+  "price_stats": {
+    "count": 1303.0,
+    "mean": 1123.69,
+    "std": 699.01,
+    "min": 174.0,
+    "25%": 599.0,
+    "50%": 977.0,
+    "75%": 1487.88,
+    "max": 6099.0
+  },
+  "top_brands": [
+    {
+      "Company": "Dell",
+      "Units": 297,
+      "Avg": 1186.07,
+      "Median": 985.0,
+      "Min": 274.9,
+      "Max": 3659.4
+    },
+    {
+      "Company": "Lenovo",
+      "Units": 297,
+      "Avg": 1086.38,
+      "Median": 899.0,
+      "Min": 229.0,
+      "Max": 4899.0
+    },
+    {
+      "Company": "HP",
+      "Units": 274,
+      "Avg": 1067.77,
+      "Median": 966.5,
+      "Min": 209.0,
+      "Max": 4389.0
+    },
+    {
+      "Company": "Asus",
+      "Units": 158,
+      "Avg": 1104.17,
+      "Median": 1012.5,
+      "Min": 191.9,
+      "Max": 3975.0
+    },
+    {
+      "Company": "Acer",
+      "Units": 103,
+      "Avg": 626.78,
+      "Median": 559.0,
+      "Min": 174.0,
+      "Max": 2599.0
+    },
+    {
+      "Company": "MSI",
+      "Units": 54,
+      "Avg": 1728.91,
+      "Median": 1599.0,
+      "Min": 839.0,
+      "Max": 2799.0
+    },
+    {
+      "Company": "Toshiba",
+      "Units": 48,
+      "Avg": 1267.81,
+      "Median": 1211.5,
+      "Min": 447.0,
+      "Max": 2799.0
+    },
+    {
+      "Company": "Apple",
+      "Units": 21,
+      "Avg": 1564.2,
+      "Median": 1339.69,
+      "Min": 898.94,
+      "Max": 2858.0
+    },
+    {
+      "Company": "Samsung",
+      "Units": 9,
+      "Avg": 1413.44,
+      "Median": 1649.0,
+      "Min": 269.0,
+      "Max": 1849.0
+    },
+    {
+      "Company": "Mediacom",
+      "Units": 7,
+      "Avg": 295.0,
+      "Median": 265.0,
+      "Min": 239.0,
+      "Max": 389.0
+    },
+    {
+      "Company": "Razer",
+      "Units": 7,
+      "Avg": 3346.14,
+      "Median": 2899.0,
+      "Min": 1029.0,
+      "Max": 6099.0
+    },
+    {
+      "Company": "Microsoft",
+      "Units": 6,
+      "Avg": 1612.31,
+      "Median": 1569.5,
+      "Min": 989.0,
+      "Max": 2589.0
+    },
+    {
+      "Company": "Vero",
+      "Units": 4,
+      "Avg": 217.42,
+      "Median": 206.85,
+      "Min": 196.0,
+      "Max": 260.0
+    },
+    {
+      "Company": "Xiaomi",
+      "Units": 4,
+      "Avg": 1133.46,
+      "Median": 1099.45,
+      "Min": 935.0,
+      "Max": 1399.95
+    },
+    {
+      "Company": "Chuwi",
+      "Units": 3,
+      "Avg": 314.3,
+      "Median": 248.9,
+      "Min": 244.99,
+      "Max": 449.0
+    },
+    {
+      "Company": "Fujitsu",
+      "Units": 3,
+      "Avg": 729.0,
+      "Median": 739.0,
+      "Min": 649.0,
+      "Max": 799.0
+    },
+    {
+      "Company": "LG",
+      "Units": 3,
+      "Avg": 2099.0,
+      "Median": 2099.0,
+      "Min": 1899.0,
+      "Max": 2299.0
+    },
+    {
+      "Company": "Google",
+      "Units": 3,
+      "Avg": 1677.67,
+      "Median": 1559.0,
+      "Min": 1275.0,
+      "Max": 2199.0
+    },
+    {
+      "Company": "Huawei",
+      "Units": 2,
+      "Avg": 1424.0,
+      "Median": 1424.0,
+      "Min": 1349.0,
+      "Max": 1499.0
+    }
+  ],
+  "type_stats": [
+    {
+      "TypeName": "Workstation",
+      "Units": 29,
+      "Avg": 2280.36,
+      "Median": 2064.9
+    },
+    {
+      "TypeName": "Gaming",
+      "Units": 205,
+      "Avg": 1731.38,
+      "Median": 1492.8
+    },
+    {
+      "TypeName": "Ultrabook",
+      "Units": 196,
+      "Avg": 1548.23,
+      "Median": 1499.0
+    },
+    {
+      "TypeName": "2 in 1 Convertible",
+      "Units": 121,
+      "Avg": 1282.4,
+      "Median": 1199.0
+    },
+    {
+      "TypeName": "Notebook",
+      "Units": 727,
+      "Avg": 782.08,
+      "Median": 691.0
+    },
+    {
+      "TypeName": "Netbook",
+      "Units": 25,
+      "Avg": 636.23,
+      "Median": 340.0
+    }
+  ],
+  "ram_dist": {
+    "2": 22,
+    "4": 375,
+    "6": 41,
+    "8": 619,
+    "12": 25,
+    "16": 200,
+    "24": 3,
+    "32": 17,
+    "64": 1
+  },
+  "mem_type_dist": {
+    "SSD": 643,
+    "HDD": 376,
+    "SSD+HDD": 200,
+    "Flash": 74,
+    "Other": 10
+  },
+  "os_dist": {
+    "Windows 10": 1080,
+    "No OS": 66,
+    "Linux": 62,
+    "Windows 7": 45,
+    "Chrome OS": 27,
+    "macOS": 21,
+    "Android": 2
+  },
+  "cpu_dist": {
+    "Intel": 1240,
+    "AMD": 62,
+    "Samsung": 1
+  },
+  "gpu_dist": {
+    "Intel": 722,
+    "Nvidia": 400,
+    "AMD": 180,
+    "Other": 1
+  }
+}

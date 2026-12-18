@@ -1,0 +1,113 @@
+{
+  "price": {
+    "mean": 1123.69,
+    "median": 977.0,
+    "std": 699.01,
+    "min": 174.0,
+    "max": 6099.0,
+    "q1": 599.0,
+    "q3": 1487.88,
+    "skew": 1.521,
+    "outliers": 29
+  },
+  "inches": {
+    "mean": 15.02,
+    "median": 15.6,
+    "std": 1.43,
+    "min": 10.1,
+    "max": 18.4,
+    "q1": 14.0,
+    "q3": 15.6,
+    "skew": -0.447,
+    "outliers": 39
+  },
+  "ram_gb": {
+    "mean": 8.38,
+    "median": 8.0,
+    "std": 5.08,
+    "min": 2.0,
+    "max": 64.0,
+    "q1": 4.0,
+    "q3": 8.0,
+    "skew": 2.687,
+    "outliers": 221
+  },
+  "weight": {
+    "mean": 2.04,
+    "median": 2.04,
+    "std": 0.67,
+    "min": 0.69,
+    "max": 4.7,
+    "q1": 1.5,
+    "q3": 2.3,
+    "skew": 1.145,
+    "outliers": 46
+  },
+  "company": {
+    "Dell": 297,
+    "Lenovo": 297,
+    "HP": 274,
+    "Asus": 158,
+    "Acer": 103,
+    "MSI": 54,
+    "Toshiba": 48,
+    "Apple": 21,
+    "Samsung": 9,
+    "Razer": 7,
+    "Mediacom": 7,
+    "Microsoft": 6,
+    "Xiaomi": 4,
+    "Vero": 4,
+    "Chuwi": 3,
+    "Google": 3,
+    "Fujitsu": 3,
+    "LG": 3,
+    "Huawei": 2
+  },
+  "typename": {
+    "Notebook": 727,
+    "Gaming": 205,
+    "Ultrabook": 196,
+    "2 in 1 Convertible": 121,
+    "Workstation": 29,
+    "Netbook": 25
+  },
+  "opsys": {
+    "Windows 10": 1080,
+    "No OS": 66,
+    "Linux": 62,
+    "Windows 7": 45,
+    "Chrome OS": 27,
+    "macOS": 21,
+    "Android": 2
+  },
+  "cpu_brand": {
+    "Intel": 1240,
+    "AMD": 62,
+    "Other": 1
+  },
+  "gpu_brand": {
+    "Intel": 722,
+    "Nvidia": 400,
+    "AMD": 180,
+    "Other": 1
+  },
+  "memory_type": {
+    "SSD": 643,
+    "HDD": 376,
+    "SSD+HDD": 200,
+    "Flash": 74,
+    "Other": 10
+  },
+  "ram_cat": {
+    "8GB": 619,
+    "4GB": 375,
+    "16GB": 200,
+    "6GB": 41,
+    "12GB": 25,
+    "2GB": 22,
+    "32GB": 17,
+    "24GB": 3,
+    "64GB": 1
+  }
+}
